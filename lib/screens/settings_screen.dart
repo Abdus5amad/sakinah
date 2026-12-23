@@ -78,12 +78,89 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  void _showReciterPicker(BuildContext context) {
+    final p = context.palette;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: p.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Qari Reciter',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Real human recitations for Quranic duas (EveryAyah.com)',
+                  style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                ),
+                const SizedBox(height: 12),
+                ...QariReciter.values.map((r) {
+                  final selected = appState.reciter == r;
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    leading: Icon(
+                      Icons.graphic_eq_rounded,
+                      color: selected ? p.primary : p.inkMuted,
+                    ),
+                    title: Text(
+                      r.displayName,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected ? p.primary : p.ink,
+                      ),
+                    ),
+                    trailing: selected
+                        ? Icon(Icons.check_circle_rounded, color: p.primary)
+                        : null,
+                    onTap: () {
+                      appState.setReciter(r);
+                      Navigator.of(ctx).pop();
+                    },
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final s = AppStrings(appState.language);
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final p = context.palette;
+        final s = AppStrings(appState.language);
 
-    return SafeArea(
+        return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
@@ -114,6 +191,32 @@ class SettingsScreen extends StatelessWidget {
               ),
               trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
               onTap: () => _showLanguagePicker(context, s),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Reciter section
+          const _SectionLabel(label: 'Qari Reciter'),
+          _CardBox(
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: Icon(Icons.record_voice_over_outlined, color: p.primary),
+              title: Text(
+                appState.reciter.displayName,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
+              ),
+              subtitle: Text(
+                'Human Qari audio for Quranic duas',
+                style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+              ),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+              onTap: () => _showReciterPicker(context),
             ),
           ),
 
@@ -321,6 +424,8 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }
