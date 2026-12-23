@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
+import '../services/reciter_service.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 
@@ -21,7 +22,43 @@ class DuaDetailScreen extends StatefulWidget {
 }
 
 class _DuaDetailScreenState extends State<DuaDetailScreen> {
+  final ReciterService _reciter = ReciterService();
   int _readCount = 0;
+
+  @override
+  void dispose() {
+    _reciter.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleArabicRecitation() async {
+    if (_reciter.status == ReciterStatus.speakingArabic) {
+      await _reciter.stop();
+      return;
+    }
+    final ok = await _reciter.speakArabic(widget.dua.arabic);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Arabic voice not found on this phone. Install it in Settings → Text-to-speech.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleTranslationRecitation(AppLanguage lang) async {
+    if (_reciter.status == ReciterStatus.speakingTranslation) {
+      await _reciter.stop();
+      return;
+    }
+    await _reciter.speakTranslation(
+      widget.dua.translation.of(lang),
+      lang,
+    );
+  }
 
   void _copyDua(AppLanguage lang, AppStrings s) {
     final text = '''
@@ -163,8 +200,144 @@ Shared via Sakinah
                 ),
               ),
 
+              const SizedBox(height: 14),
+
+              // Reciter Player Bar
+              ListenableBuilder(
+                listenable: _reciter,
+                builder: (context, _) {
+                  final speakingArabic =
+                      _reciter.status == ReciterStatus.speakingArabic;
+                  final speakingTranslation =
+                      _reciter.status == ReciterStatus.speakingTranslation;
+
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _reciter.isSpeaking ? p.primary : p.border,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        // Play / Stop Arabic button
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: _toggleArabicRecitation,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: speakingArabic
+                                    ? p.primary
+                                    : p.primarySoft,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    speakingArabic
+                                        ? Icons.stop_rounded
+                                        : Icons.volume_up_rounded,
+                                    size: 18,
+                                    color: speakingArabic
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimary
+                                        : p.primary,
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Flexible(
+                                    child: Text(
+                                      speakingArabic
+                                          ? 'Stop Reciter'
+                                          : 'Recite Dua',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: speakingArabic
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .onPrimary
+                                            : p.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        // Play / Stop Meaning button
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _toggleTranslationRecitation(lang),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: speakingTranslation
+                                  ? p.gold
+                                  : p.surfaceMuted,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              speakingTranslation
+                                  ? Icons.stop_rounded
+                                  : Icons.record_voice_over_outlined,
+                              size: 18,
+                              color: speakingTranslation
+                                  ? Colors.white
+                                  : p.inkMuted,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        // Speed toggle chip
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _reciter.cycleSpeed,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: p.surfaceMuted,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _reciter.rateLabel,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: p.gold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+
               if (widget.appState.showTransliteration) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
@@ -240,7 +413,7 @@ Shared via Sakinah
                     borderRadius: BorderRadius.circular(30),
                     onTap: _incrementRepeat,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
+                      duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 28,
                         vertical: 14,
