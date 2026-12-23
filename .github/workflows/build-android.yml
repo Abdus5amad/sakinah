@@ -67,42 +67,41 @@ jobs:
 
       - name: Prepare release files
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.0.0.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.0.0.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.1.0.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.1.0.aab
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: sakinah-release-apk
-          path: Sakinah-v1.0.0.apk
+          path: Sakinah-v1.1.0.apk
           if-no-files-found: error
 
       - name: Upload AAB artifact (Play Store)
         uses: actions/upload-artifact@v4
         with:
           name: sakinah-release-aab
-          path: Sakinah-v1.0.0.aab
+          path: Sakinah-v1.1.0.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Sakinah v1.0.0
+          tag_name: v1.1.0
+          name: Sakinah v1.1.0
           body: |
-            ## Sakinah — Daily Duas, Quranic Supplications & Tasbeeh
+            ## Sakinah v1.1.0 — Smoother, Faster & Built-In Reciter
+
+            ### What's New
+            - **Smoothness & Performance:** Cached Light/Dark `ThemeData` instead of rebuilding Google Fonts on every tap, eliminated full-app rebuilds on Tasbeeh counts/bookmarks, added `RepaintBoundary` on painters, and made Tasbeeh saves non-blocking.
+            - **Fixed Splash Screen:** Added native Android 12+ `values-v31/styles.xml` emerald splash attributes (no white flash), removed mid-splash rebuilds and font stalls, and shortened launch transition.
+            - **Night Mode on Home Screen:** One-tap Sun/Moon toggle right in the Home header.
+            - **Built-in Dua Reciter:** Offline Text-to-Speech player inside every Dua screen (`Recite Dua` in Arabic, `Meaning` recitation in your selected language, speed toggle `0.75× / 0.9× / 1.0×`).
 
             ### Downloads
-            - **`Sakinah-v1.0.0.apk`** — Direct Android installer (signed with debug key for testing)
-            - **`Sakinah-v1.0.0.aab`** — Android App Bundle format (Google Play Store)
-
-            ### Highlights
-            - Handcrafted Parchment & Emerald Night themes with animated splash screen
-            - 14 Dua sections (Morning, Evening, Night & Sleep, Quranic Rabbana, Eating, Study & Writing, Home, Masjid, Travel, Parents & Family, Forgiveness, Protection, Weather, Gratitude)
-            - 5 languages: English, Roman Urdu, Urdu (RTL), Hindi, Arabic (RTL)
-            - Digital Tasbeeh counter with haptic feedback and persistent state
-            - Native Android Home Screen Widget synced with the Dua of the Day
+            - **`Sakinah-v1.1.0.apk`** — Direct Android installer
+            - **`Sakinah-v1.1.0.aab`** — Google Play Store App Bundle
           files: |
-            Sakinah-v1.0.0.apk
-            Sakinah-v1.0.0.aab
+            Sakinah-v1.1.0.apk
+            Sakinah-v1.1.0.aab
           make_latest: true
