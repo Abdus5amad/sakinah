@@ -62,6 +62,28 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  IconButton(
+                    onPressed: () => appState.toggleNightMode(context),
+                    tooltip: Theme.of(context).brightness == Brightness.dark
+                        ? s.themeLight
+                        : s.themeDark,
+                    style: IconButton.styleFrom(
+                      backgroundColor: p.surface,
+                      side: BorderSide(color: p.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.all(10),
+                    ),
+                    icon: Icon(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Icons.wb_sunny_outlined
+                          : Icons.nights_stay_outlined,
+                      size: 20,
+                      color: p.gold,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
