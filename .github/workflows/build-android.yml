@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Release APK & AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Bootstrap Android Gradle files (preserving custom files)
+        run: |
+          mkdir -p /tmp/sakinah_backup
+          cp -r android/app/src/main /tmp/sakinah_backup/main
+          cp android/app/build.gradle.kts /tmp/sakinah_backup/build.gradle.kts
+          cp -r lib /tmp/sakinah_backup/lib
+          cp pubspec.yaml /tmp/sakinah_backup/pubspec.yaml
+
+          flutter create --platforms=android --org com.abdussamad --project-name sakinah .
+
+          rm -rf android/app/src/main/kotlin/com/abdussamad/sakinah
+          cp -r /tmp/sakinah_backup/main/* android/app/src/main/
+          cp /tmp/sakinah_backup/build.gradle.kts android/app/build.gradle.kts
+          rm -f android/app/build.gradle
+          rm -rf lib
+          cp -r /tmp/sakinah_backup/lib lib
+          cp /tmp/sakinah_backup/pubspec.yaml pubspec.yaml
+          rm -rf test
+          rm -rf /tmp/sakinah_backup
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Build Release App Bundle (Play Store)
+        run: flutter build appbundle --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakinah-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB artifact (Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakinah-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
