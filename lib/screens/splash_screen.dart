@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 550),
     );
     _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
@@ -42,15 +42,18 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _prepareAndNavigate() async {
     await Future.wait([
-      widget.appState.load(),
-      Future<void>.delayed(const Duration(milliseconds: 1100)),
+      widget.appState.load().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {},
+          ),
+      Future<void>.delayed(const Duration(milliseconds: 950)),
     ]);
     if (!mounted || _navigated) return;
     _navigated = true;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 360),
+        transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (_, __, ___) => MainShell(appState: widget.appState),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -69,90 +72,53 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: SakinahColors.lightPrimary,
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: -90,
-            right: -70,
-            child: RepaintBoundary(
-              child: GeometricMotif(
-                size: 250,
-                color: SakinahColors.darkGold.withValues(alpha: 0.08),
-                strokeWidth: 1.2,
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -80,
-            child: RepaintBoundary(
-              child: GeometricMotif(
-                size: 270,
-                color: SakinahColors.darkGold.withValues(alpha: 0.06),
-                strokeWidth: 1.2,
-              ),
-            ),
-          ),
-          FadeTransition(
-            opacity: _fadeIn,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GeometricMotif(
-                    size: 82,
+      body: Center(
+        child: FadeTransition(
+          opacity: _fadeIn,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GeometricMotif(
+                  size: 86,
+                  color: SakinahColors.darkGold,
+                  strokeWidth: 1.5,
+                ),
+                SizedBox(height: 22),
+                Text(
+                  'سَكِينَة',
+                  style: TextStyle(
+                    fontSize: 38,
                     color: SakinahColors.darkGold,
-                    strokeWidth: 1.4,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
                   ),
-                  SizedBox(height: 24),
-                  Text(
-                    'سَكِينَة',
-                    style: TextStyle(
-                      fontSize: 38,
-                      color: SakinahColors.darkGold,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                    ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Sakinah',
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w600,
+                    color: SakinahColors.lightSurface,
+                    letterSpacing: 1.6,
                   ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Sakinah',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w600,
-                      color: SakinahColors.lightSurface,
-                      letterSpacing: 1.6,
-                    ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Peace in daily remembrance',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: Color(0xB8FFFDF8),
+                    letterSpacing: 0.3,
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Peace in daily remembrance',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xB8FFFDF8),
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          const Positioned(
-            bottom: 42,
-            child: Text(
-              'DAILY DUAS · QURAN · TASBEEH',
-              style: TextStyle(
-                fontSize: 10.5,
-                letterSpacing: 2.2,
-                fontWeight: FontWeight.w500,
-                color: Color(0x75FFFDF8),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
