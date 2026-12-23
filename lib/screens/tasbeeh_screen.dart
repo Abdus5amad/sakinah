@@ -47,15 +47,16 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     );
   }
 
-  Future<void> _onTapCount() async {
-    await _pulse.reverse();
-    await _pulse.forward();
-    final completed = await widget.appState.incrementTasbeeh();
+  void _onTapCount() {
+    final completed = widget.appState.incrementTasbeeh();
     if (completed) {
       HapticFeedback.heavyImpact();
     } else {
       HapticFeedback.lightImpact();
     }
+    _pulse.reverse().then((_) {
+      if (mounted) _pulse.forward();
+    });
   }
 
   void _confirmReset(AppStrings s) {
@@ -199,13 +200,15 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        CustomPaint(
-                          size: const Size.square(248),
-                          painter: TasbeehRingPainter(
-                            progress: target > 0 ? progress : 1.0,
-                            trackColor: p.border,
-                            activeColor: target > 0 ? p.primary : p.gold,
-                            strokeWidth: 7,
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            size: const Size.square(248),
+                            painter: TasbeehRingPainter(
+                              progress: target > 0 ? progress : 1.0,
+                              trackColor: p.border,
+                              activeColor: target > 0 ? p.primary : p.gold,
+                              strokeWidth: 7,
+                            ),
                           ),
                         ),
                         Container(
