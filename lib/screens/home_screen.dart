@@ -25,14 +25,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final lang = appState.language;
-    final s = AppStrings(lang);
-    final isMorning = DateTime.now().hour < 16;
-    final dailyDua = appState.duaOfTheDay;
-    final featured = kDuaCategories.where((c) => c.isFeatured).toList();
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final p = context.palette;
+        final lang = appState.language;
+        final s = AppStrings(lang);
+        final isMorning = DateTime.now().hour < 16;
+        final dailyDua = appState.duaOfTheDay;
+        final featured = kDuaCategories.where((c) => c.isFeatured).toList();
 
-    return SafeArea(
+        return SafeArea(
       child: CustomScrollView(
         slivers: [
           SliverPadding(
@@ -281,6 +284,8 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }
