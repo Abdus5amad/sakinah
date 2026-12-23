@@ -68,48 +68,65 @@ jobs:
       - name: Build Release App Bundle (Play Store)
         run: flutter build appbundle --release
 
-      - name: Prepare & verify release APKs
+      - name: Re-sign (v1+v2+v3) & verify release APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.1.1-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.1.1-arm64.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.1.1.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.2.0-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.2.0-arm64.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.2.0.aab
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           echo "Using build-tools: $BUILD_TOOLS"
 
-          for APK in Sakinah-v1.1.1-arm64.apk Sakinah-v1.1.1-universal.apk; do
-            echo "=== Verifying $APK ==="
-            ls -lh "$APK"
+          # Ensure a valid keystore exists for universal v1+v2+v3 signing
+          KEYSTORE="$HOME/.android/debug.keystore"
+          if [ ! -f "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkey -v -keystore "$KEYSTORE" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+          for APK in Sakinah-v1.2.0-arm64.apk Sakinah-v1.2.0-universal.apk; do
+            echo "=== Signing (v1+v2+v3) & Verifying $APK ==="
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "${APK}.aligned"
+            mv "${APK}.aligned" "$APK"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$KEYSTORE" \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              "$APK"
             "$BUILD_TOOLS/zipalign" -c 4 "$APK"
-            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | head -n 25
-            "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 15
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | head -n 20
+            "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 10
+            ls -lh "$APK"
           done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1
-          name: Sakinah v1.1.1 (Verified APKs)
+          tag_name: v1.2.0
+          name: Sakinah v1.2.0 (95+ Duas · Real Qari Audio · Fixed Tasbeeh)
           body: |
-            ## Sakinah v1.1.1 — Verified Android Builds
+            ## Sakinah v1.2.0
 
-            ### Which file to install on your phone?
-            1. **Uninstall any older Sakinah version first** (avoids signing key conflict).
-            2. Download **`Sakinah-v1.1.1-arm64.apk`** (recommended, smaller & faster download — works on almost all modern Android phones).
-            3. If your phone is older 32-bit, download **`Sakinah-v1.1.1-universal.apk`**.
-            4. Do **NOT** install `.aab` on your phone — `Sakinah-v1.1.1.aab` is only for Google Play Console.
+            ### What's Fixed & New
+            - **Fixed Tasbeeh Counter & Switching:** Wrapped Tasbeeh, Home, Library, and Settings in `ListenableBuilder` so every tap, preset switch, target change (`33/99/100/∞`), and reset updates instantaneously. Added reliable circular `InkWell` touch target + prev/next arrows to switch dhikr effortlessly.
+            - **Fixed Splash Screen:** Added native vector Islamic 8-point star (`splash_mark.xml`) and `launch_background.xml` on both Android 12+ (`values-v31`) and older Android versions so opening the app is seamless with zero flash or hang.
+            - **Real Human Qari Reciter (No AI TTS):** Replaced synthetic TTS with real human Qari recitation streaming from EveryAyah.com (**Mishary Rashid Alafasy**, **Abdur-Rahman as-Sudais**, **Maher Al-Muaiqly**) with play/pause/stop, progress bar, and reciter picker in both Dua Reader and Settings.
+            - **Expanded Dua Library (~95+ Authentic Duas):** Added 39+ authentic Quranic & Rabbana duas (every single one with real Qari audio!) plus 23 extra daily Hadith duas across all 14 categories.
+            - **Universal APK Compatibility:** Signed with **v1 + v2 + v3** signature schemes and verified with `zipalign -c 4`, `apksigner verify`, and `aapt2 dump badging`.
 
-            ### Verification
-            Both APKs passed `zipalign -c 4`, `apksigner verify`, and `aapt2 dump badging` during build.
-
-            ### Includes
-            - Smooth cached themes & instant Tasbeeh taps
-            - Fixed Android 12+ emerald splash screen
-            - One-tap Night Mode toggle on Home screen
-            - Built-in offline Dua Reciter (Arabic + translation + speed toggle)
-            - 14 Dua sections, 5 languages, and Home Screen Widget
+            ### How to Install
+            1. Uninstall any previous Sakinah version first.
+            2. Download **`Sakinah-v1.2.0-arm64.apk`** (smaller, recommended for modern Android phones).
+            3. Tap to install (no unzip needed). Do **not** install `.aab` on your phone.
           files: |
-            Sakinah-v1.1.1-arm64.apk
-            Sakinah-v1.1.1-universal.apk
-            Sakinah-v1.1.1.aab
+            Sakinah-v1.2.0-arm64.apk
+            Sakinah-v1.2.0-universal.apk
+            Sakinah-v1.2.0.aab
           make_latest: true
