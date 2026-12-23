@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../l10n/strings.dart';
+import 'package:flutter/services.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/geometric_motif.dart';
@@ -18,32 +18,39 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fadeIn;
-  late final Animation<double> _scaleIn;
+  bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: SakinahColors.lightPrimary,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+    );
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 950),
+      duration: const Duration(milliseconds: 650),
     );
     _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-    _scaleIn = Tween<double>(begin: 0.94, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
     _controller.forward();
-    _navigateNext();
+    _prepareAndNavigate();
   }
 
-  Future<void> _navigateNext() async {
+  Future<void> _prepareAndNavigate() async {
     await Future.wait([
       widget.appState.load(),
-      Future.delayed(const Duration(milliseconds: 1700)),
+      Future<void>.delayed(const Duration(milliseconds: 1100)),
     ]);
-    if (!mounted) return;
+    if (!mounted || _navigated) return;
+    _navigated = true;
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: const Duration(milliseconds: 360),
         pageBuilder: (_, __, ___) => MainShell(appState: widget.appState),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -60,9 +67,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final s = AppStrings(widget.appState.language);
-
     return Scaffold(
       backgroundColor: SakinahColors.lightPrimary,
       body: Stack(
@@ -71,69 +75,72 @@ class _SplashScreenState extends State<SplashScreen>
           Positioned(
             top: -90,
             right: -70,
-            child: GeometricMotif(
-              size: 260,
-              color: SakinahColors.darkGold.withValues(alpha: 0.09),
-              strokeWidth: 1.2,
+            child: RepaintBoundary(
+              child: GeometricMotif(
+                size: 250,
+                color: SakinahColors.darkGold.withValues(alpha: 0.08),
+                strokeWidth: 1.2,
+              ),
             ),
           ),
           Positioned(
             bottom: -100,
             left: -80,
-            child: GeometricMotif(
-              size: 280,
-              color: SakinahColors.darkGold.withValues(alpha: 0.07),
-              strokeWidth: 1.2,
+            child: RepaintBoundary(
+              child: GeometricMotif(
+                size: 270,
+                color: SakinahColors.darkGold.withValues(alpha: 0.06),
+                strokeWidth: 1.2,
+              ),
             ),
           ),
           FadeTransition(
             opacity: _fadeIn,
-            child: ScaleTransition(
-              scale: _scaleIn,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GeometricMotif(
-                      size: 88,
-                      color: SakinahColors.darkGold.withValues(alpha: 0.9),
-                      strokeWidth: 1.4,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GeometricMotif(
+                    size: 82,
+                    color: SakinahColors.darkGold,
+                    strokeWidth: 1.4,
+                  ),
+                  SizedBox(height: 24),
+                  Text(
+                    'سَكِينَة',
+                    style: TextStyle(
+                      fontSize: 38,
+                      color: SakinahColors.darkGold,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
                     ),
-                    const SizedBox(height: 28),
-                    Text(
-                      'سَكِينَة',
-                      style: arabicTextStyle(
-                        fontSize: 36,
-                        color: SakinahColors.darkGold,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Sakinah',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w600,
+                      color: SakinahColors.lightSurface,
+                      letterSpacing: 1.6,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      s.appName,
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                            color: SakinahColors.lightSurface,
-                            letterSpacing: 1.8,
-                          ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Peace in daily remembrance',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xB8FFFDF8),
+                      letterSpacing: 0.3,
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      s.tagline,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color:
-                                SakinahColors.lightSurface.withValues(alpha: 0.72),
-                            letterSpacing: 0.3,
-                          ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
-          Positioned(
+          const Positioned(
             bottom: 42,
             child: Text(
               'DAILY DUAS · QURAN · TASBEEH',
@@ -141,7 +148,7 @@ class _SplashScreenState extends State<SplashScreen>
                 fontSize: 10.5,
                 letterSpacing: 2.2,
                 fontWeight: FontWeight.w500,
-                color: p.surface.withValues(alpha: 0.45),
+                color: Color(0x75FFFDF8),
               ),
             ),
           ),
