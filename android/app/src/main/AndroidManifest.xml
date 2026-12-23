@@ -2,13 +2,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Required on Android 11+ to discover the device Text-to-Speech reciter engine -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-    </queries>
-
     <application
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
