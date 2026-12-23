@@ -1,0 +1,244 @@
+import '../models/dua.dart';
+
+class AppStrings {
+  final AppLanguage lang;
+
+  const AppStrings(this.lang);
+
+  String _t(String en, String romanUrdu, String ur, String hi, String ar) {
+    switch (lang) {
+      case AppLanguage.en:
+        return en;
+      case AppLanguage.romanUrdu:
+        return romanUrdu;
+      case AppLanguage.ur:
+        return ur;
+      case AppLanguage.hi:
+        return hi;
+      case AppLanguage.ar:
+        return ar;
+    }
+  }
+
+  String get appName => 'Sakinah';
+  String get tagline => _t(
+        'Peace in daily remembrance',
+        'Rozmarra ki duayein aur sukoon',
+        'روزمرہ کی دعائیں اور سکونِ قلب',
+        'रोज़मर्रा की दुआएँ और सुकून',
+        'سكينة في ذكر الله كل يوم',
+      );
+
+  // Navigation
+  String get navHome => _t('Home', 'Home', 'ہوم', 'होम', 'الرئيسية');
+  String get navLibrary =>
+      _t('Library', 'Duayein', 'دعائیں', 'दुआएँ', 'المكتبة');
+  String get navTasbeeh =>
+      _t('Tasbeeh', 'Tasbeeh', 'تسبیح', 'तस्बीह', 'التسبيح');
+  String get navSettings =>
+      _t('Settings', 'Settings', 'سیٹنگز', 'सेटिंग्स', 'الإعدادات');
+
+  // Home
+  String get greetingMorning => _t(
+        'Sabah al-Khayr',
+        'Subah Bakhair',
+        'صبح بخیر',
+        'सुबह बख़ैर',
+        'صباح الخير',
+      );
+  String get greetingEvening => _t(
+        'Masa al-Khayr',
+        'Shaam Bakhair',
+        'شام بخیر',
+        'शाम बख़ैर',
+        'مساء الخير',
+      );
+  String get greetingSubtitle => _t(
+        'Assalamu Alaikum',
+        'Assalamu Alaikum',
+        'السلام علیکم',
+        'अस्सलामु अलैकुम',
+        'السلام عليكم',
+      );
+  String get duaOfTheDay => _t(
+        'DUA OF THE DAY',
+        'AAJ KI DUA',
+        'آج کی دعا',
+        'आज की दुआ',
+        'دعاء اليوم',
+      );
+  String get readDua =>
+      _t('Read', 'Padhein', 'پڑھیں', 'पढ़ें', 'اقرأ');
+  String get searchHint => _t(
+        'Search any dua (eating, study, sleep…)',
+        'Dua talash karein (khana, padhna, sona…)',
+        'کوئی بھی دعا تلاش کریں…',
+        'कोई भी दुआ खोजें (खाना, पढ़ना, सोना…)',
+        'ابحث عن أي دعاء…',
+      );
+  String get quickAccess => _t(
+        'Quick Access',
+        'Jaldi Kholiye',
+        'فوری رسائی',
+        'त्वरित पहुँच',
+        'وصول سريع',
+      );
+  String get allSections => _t(
+        'All Sections',
+        'Saare Sections',
+        'تمام حصے',
+        'सभी सेक्शन',
+        'جميع الأقسام',
+      );
+  String duaCount(int count) => _t(
+        '$count ${count == 1 ? 'dua' : 'duas'}',
+        '$count ${count == 1 ? 'dua' : 'duayein'}',
+        '$count دعائیں',
+        '$count दुआएँ',
+        '$count أدعية',
+      );
+
+  // Library
+  String get allDuas => _t('All', 'Sabhi', 'سب', 'सभी', 'الكل');
+  String get saved =>
+      _t('Saved', 'Mahfooz', 'محفوظ', 'सेव की गई', 'المحفوظة');
+  String get noResults => _t(
+        'No duas matched your search.',
+        'Is naam se koi dua nahi mili.',
+        'کوئی دعا نہیں ملی۔',
+        'कोई दुआ नहीं मिली।',
+        'لم يتم العثور على أدعية.',
+      );
+  String get noSaved => _t(
+        'Tap the bookmark icon on any dua to save it here.',
+        'Kisi bhi dua ko bookmark karein taake woh yahan aa jaye.',
+        'کسی بھی دعا کو یہاں محفوظ کرنے کے لیے بُک مارک کریں۔',
+        'किसी भी दुआ को यहाँ सेव करने के लिए बुकमार्क करें।',
+        'اضغط على علامة الحفظ لإضافة الأدعية هنا.',
+      );
+
+  // Reader
+  String get tapToCount => _t(
+        'Tap to count',
+        'Gin ne ke liye dabayein',
+        'گننے کے لیے دبائیں',
+        'गिनने के लिए दबाएँ',
+        'اضغط للعد',
+      );
+  String get completed => _t(
+        'Completed',
+        'Mukammal',
+        'مکمل',
+        'पूरा हुआ',
+        'مكتمل',
+      );
+  String get copied => _t(
+        'Dua copied to clipboard',
+        'Dua copy ho gayi',
+        'دعا کاپی ہو گئی',
+        'दुआ कॉपी हो गई',
+        'تم نسخ الدعاء',
+      );
+
+  // Tasbeeh
+  String get todayTotal => _t(
+        'Today',
+        'Aaj ka kul',
+        'آج کا کل',
+        'आज का कुल',
+        'مجموع اليوم',
+      );
+  String get cycles =>
+      _t('Cycles', 'Chakkar', 'چکر', 'चक्र', 'الدورات');
+  String get target =>
+      _t('Target', 'Hadaf', 'ہدف', 'लक्ष्य', 'الهدف');
+  String get tapAnywhere => _t(
+        'Tap to recite',
+        'Padhne ke liye dabayein',
+        'پڑھنے کے لیے دبائیں',
+        'पढ़ने के लिए दबाएँ',
+        'اضغط للذكر',
+      );
+  String get reset =>
+      _t('Reset', 'Reset', 'ری سیٹ', 'रीसेट', 'إعادة');
+  String get resetTitle => _t(
+        'Reset current count?',
+        'Abhi ki ginti reset karein?',
+        'موجودہ گنتی صفر کریں؟',
+        'अभी की गिनती रीसेट करें?',
+        'إعادة ضبط العداد الحالي؟',
+      );
+  String get cancel =>
+      _t('Cancel', 'Cancel', 'منسوخ', 'रद्द करें', 'إلغاء');
+
+  // Settings
+  String get language =>
+      _t('Language', 'Zaban (Language)', 'زبان', 'भाषा', 'اللغة');
+  String get appearance =>
+      _t('Appearance', 'Theme', 'ظاہری شکل', 'थीम', 'المظهر');
+  String get themeLight =>
+      _t('Parchment', 'Light', 'روشن', 'लाइट', 'فاتح');
+  String get themeDark =>
+      _t('Emerald Night', 'Dark', 'تاریک', 'डार्क', 'داكن');
+  String get themeSystem =>
+      _t('System', 'System', 'سسٹم', 'सिस्टम', 'النظام');
+  String get reading =>
+      _t('Reading', 'Padhne ki Setting', 'مطالعہ', 'पढ़ने की सेटिंग', 'القراءة');
+  String get arabicFontSize => _t(
+        'Arabic text size',
+        'Arabi font ka size',
+        'عربی متن کا سائز',
+        'अरबी फ़ॉन्ट आकार',
+        'حجم الخط العربي',
+      );
+  String get showTransliteration => _t(
+        'Show transliteration',
+        'Transliteration dikhayein',
+        'تلفظ دکھائیں',
+        'उच्चारण दिखाएँ',
+        'إظهار النطق اللاتيني',
+      );
+  String get showTranslation => _t(
+        'Show translation',
+        'Tarjuma dikhayein',
+        'ترجمہ دکھائیں',
+        'अनुवाद दिखाएँ',
+        'إظهار الترجمة',
+      );
+  String get homeWidget => _t(
+        'Home Screen Widget',
+        'Home Screen Widget',
+        'ہوم اسکرین ویجٹ',
+        'होम स्क्रीन विजेट',
+        'أداة الشاشة الرئيسية',
+      );
+  String get widgetDescription => _t(
+        'Long-press your Android home screen → Widgets → Sakinah to pin the Dua of the Day.',
+        'Android home screen par der tak dabayein → Widgets → Sakinah chunein.',
+        'اینڈرائیڈ ہوم اسکرین پر دیر تک دبائیں → Widgets → Sakinah منتخب کریں۔',
+        'Android होम स्क्रीन पर देर तक दबाएँ → Widgets → Sakinah चुनें।',
+        'اضغط مطولاً على الشاشة الرئيسية ← الأدوات ← Sakinah.',
+      );
+  String get syncWidget => _t(
+        'Sync widget now',
+        'Widget update karein',
+        'ویجٹ ابھی اپ ڈیٹ کریں',
+        'विजेट अपडेट करें',
+        'تحديث الأداة الآن',
+      );
+  String get widgetSynced => _t(
+        'Home widget updated with today\'s dua',
+        'Home widget update ho gaya',
+        'ہوم ویجٹ اپ ڈیٹ ہو گیا',
+        'होम विजेट अपडेट हो गया',
+        'تم تحديث الأداة بدعاء اليوم',
+      );
+  String get about => _t('About', 'App ke baare mein', 'تعارف', 'परिचय', 'حول');
+  String get offlineNote => _t(
+        'Works offline. No ads, no tracking, no account required.',
+        'Offline chalta hai. Koi ads nahi, koi tracking nahi.',
+        'آف لائن کام کرتا ہے۔ کوئی اشتہار نہیں، کوئی ٹریکنگ نہیں۔',
+        'ऑफ़लाइन चलता है। कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं।',
+        'يعمل دون إنترنت، بلا إعلانات أو تتبّع.',
+      );
+}
