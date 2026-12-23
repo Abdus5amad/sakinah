@@ -78,6 +78,65 @@ extension AppLanguageMeta on AppLanguage {
   }
 }
 
+enum QariReciter {
+  alafasy,
+  sudais,
+  muaiqly,
+}
+
+extension QariReciterMeta on QariReciter {
+  String get id {
+    switch (this) {
+      case QariReciter.alafasy:
+        return 'alafasy';
+      case QariReciter.sudais:
+        return 'sudais';
+      case QariReciter.muaiqly:
+        return 'muaiqly';
+    }
+  }
+
+  String get displayName {
+    switch (this) {
+      case QariReciter.alafasy:
+        return 'Mishary Rashid Alafasy';
+      case QariReciter.sudais:
+        return 'Abdur-Rahman as-Sudais';
+      case QariReciter.muaiqly:
+        return 'Maher Al-Muaiqly';
+    }
+  }
+
+  String get shortName {
+    switch (this) {
+      case QariReciter.alafasy:
+        return 'Alafasy';
+      case QariReciter.sudais:
+        return 'As-Sudais';
+      case QariReciter.muaiqly:
+        return 'Al-Muaiqly';
+    }
+  }
+
+  String get everyAyahFolder {
+    switch (this) {
+      case QariReciter.alafasy:
+        return 'Alafasy_128kbps';
+      case QariReciter.sudais:
+        return 'Abdurrahmaan_As-Sudais_192kbps';
+      case QariReciter.muaiqly:
+        return 'MaherAlMuaiqly128kbps';
+    }
+  }
+
+  static QariReciter fromId(String? id) {
+    for (final r in QariReciter.values) {
+      if (r.id == id) return r;
+    }
+    return QariReciter.alafasy;
+  }
+}
+
 class LocalizedText {
   final String en;
   final String romanUrdu;
@@ -135,6 +194,8 @@ class DuaItem {
   final String reference;
   final int repeatCount;
   final LocalizedText? virtue;
+  final int? quranSurah;
+  final int? quranAyah;
 
   const DuaItem({
     required this.id,
@@ -146,7 +207,18 @@ class DuaItem {
     required this.reference,
     this.repeatCount = 1,
     this.virtue,
+    this.quranSurah,
+    this.quranAyah,
   });
+
+  bool get hasHumanRecitation => quranSurah != null && quranAyah != null;
+
+  String? audioUrlFor(QariReciter reciter) {
+    if (quranSurah == null || quranAyah == null) return null;
+    final s = quranSurah!.toString().padLeft(3, '0');
+    final a = quranAyah!.toString().padLeft(3, '0');
+    return 'https://everyayah.com/data/${reciter.everyAyahFolder}/$s$a.mp3';
+  }
 }
 
 class TasbeehPreset {
