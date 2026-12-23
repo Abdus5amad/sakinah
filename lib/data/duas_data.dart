@@ -1,6 +1,8 @@
 import '../models/dua.dart';
+import 'duas_extra_data.dart';
+import 'quranic_duas_data.dart';
 
-const List<DuaItem> kAllDuas = [
+const List<DuaItem> _kCoreDailyDuas = [
   // ── MORNING ────────────────────────────────────────────────────────────────
   DuaItem(
     id: 'morning_1',
@@ -154,6 +156,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'evening_3',
     categoryId: 'evening',
+    quranSurah: 9,
+    quranAyah: 129,
     title: LocalizedText(
       en: 'Sufficiency in Allah',
       romanUrdu: 'Hasbiyallahu la ilaha illa huwa',
@@ -582,6 +586,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'study_1',
     categoryId: 'study',
+    quranSurah: 20,
+    quranAyah: 114,
     title: LocalizedText(
       en: 'Before Studying or Writing',
       romanUrdu: 'Padhne aur likhne ki dua',
@@ -603,6 +609,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'study_2',
     categoryId: 'study',
+    quranSurah: 20,
+    quranAyah: 25,
     title: LocalizedText(
       en: 'Confidence & Clarity (Dua of Musa AS)',
       romanUrdu: 'Seena khulne aur kaam aasaan hone ki dua',
@@ -839,6 +847,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'travel_1',
     categoryId: 'travel',
+    quranSurah: 43,
+    quranAyah: 13,
     title: LocalizedText(
       en: 'Boarding a Vehicle / Starting a Journey',
       romanUrdu: 'Safar aur sawari ki dua',
@@ -865,6 +875,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'family_1',
     categoryId: 'family',
+    quranSurah: 17,
+    quranAyah: 24,
     title: LocalizedText(
       en: 'Mercy for Parents',
       romanUrdu: 'Walidain (maa baap) ke liye dua',
@@ -888,6 +900,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'family_2',
     categoryId: 'family',
+    quranSurah: 25,
+    quranAyah: 74,
     title: LocalizedText(
       en: 'Righteous Spouse & Children',
       romanUrdu: 'Nek biwi bachon ke liye dua',
@@ -959,6 +973,8 @@ const List<DuaItem> kAllDuas = [
   DuaItem(
     id: 'forgiveness_2',
     categoryId: 'forgiveness',
+    quranSurah: 21,
+    quranAyah: 87,
     title: LocalizedText(
       en: 'Dua of Prophet Yunus (AS)',
       romanUrdu: 'Aayat-e-Kareema (Mushkil aur maafi)',
@@ -1123,4 +1139,11 @@ const List<DuaItem> kAllDuas = [
     ),
     reference: 'Sahih al-Bukhari 6224',
   ),
+];
+
+/// Complete merged library of daily, Hadith, and 40+ Quranic duas (~96 entries).
+final List<DuaItem> kAllDuas = [
+  ..._kCoreDailyDuas.where((d) => d.categoryId != 'quranic'),
+  ...kExtraDailyDuas,
+  ...kQuranicDuas,
 ];
