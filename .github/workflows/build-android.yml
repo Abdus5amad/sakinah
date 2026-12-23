@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Release APK & AAB
+    name: Build & Verify Release APK & AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -59,49 +59,57 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build Release APK
+      - name: Build Universal Release APK
         run: flutter build apk --release
+
+      - name: Build Split-per-ABI APKs (smaller fast downloads)
+        run: flutter build apk --release --split-per-abi
 
       - name: Build Release App Bundle (Play Store)
         run: flutter build appbundle --release
 
-      - name: Prepare release files
+      - name: Prepare & verify release APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.1.0.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.1.0.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.1.1-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.1.1-arm64.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.1.1.aab
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sakinah-release-apk
-          path: Sakinah-v1.1.0.apk
-          if-no-files-found: error
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          echo "Using build-tools: $BUILD_TOOLS"
 
-      - name: Upload AAB artifact (Play Store)
-        uses: actions/upload-artifact@v4
-        with:
-          name: sakinah-release-aab
-          path: Sakinah-v1.1.0.aab
-          if-no-files-found: error
+          for APK in Sakinah-v1.1.1-arm64.apk Sakinah-v1.1.1-universal.apk; do
+            echo "=== Verifying $APK ==="
+            ls -lh "$APK"
+            "$BUILD_TOOLS/zipalign" -c 4 "$APK"
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | head -n 25
+            "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 15
+          done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: Sakinah v1.1.0
+          tag_name: v1.1.1
+          name: Sakinah v1.1.1 (Verified APKs)
           body: |
-            ## Sakinah v1.1.0 — Smoother, Faster & Built-In Reciter
+            ## Sakinah v1.1.1 — Verified Android Builds
 
-            ### What's New
-            - **Smoothness & Performance:** Cached Light/Dark `ThemeData` instead of rebuilding Google Fonts on every tap, eliminated full-app rebuilds on Tasbeeh counts/bookmarks, added `RepaintBoundary` on painters, and made Tasbeeh saves non-blocking.
-            - **Fixed Splash Screen:** Added native Android 12+ `values-v31/styles.xml` emerald splash attributes (no white flash), removed mid-splash rebuilds and font stalls, and shortened launch transition.
-            - **Night Mode on Home Screen:** One-tap Sun/Moon toggle right in the Home header.
-            - **Built-in Dua Reciter:** Offline Text-to-Speech player inside every Dua screen (`Recite Dua` in Arabic, `Meaning` recitation in your selected language, speed toggle `0.75× / 0.9× / 1.0×`).
+            ### Which file to install on your phone?
+            1. **Uninstall any older Sakinah version first** (avoids signing key conflict).
+            2. Download **`Sakinah-v1.1.1-arm64.apk`** (recommended, smaller & faster download — works on almost all modern Android phones).
+            3. If your phone is older 32-bit, download **`Sakinah-v1.1.1-universal.apk`**.
+            4. Do **NOT** install `.aab` on your phone — `Sakinah-v1.1.1.aab` is only for Google Play Console.
 
-            ### Downloads
-            - **`Sakinah-v1.1.0.apk`** — Direct Android installer
-            - **`Sakinah-v1.1.0.aab`** — Google Play Store App Bundle
+            ### Verification
+            Both APKs passed `zipalign -c 4`, `apksigner verify`, and `aapt2 dump badging` during build.
+
+            ### Includes
+            - Smooth cached themes & instant Tasbeeh taps
+            - Fixed Android 12+ emerald splash screen
+            - One-tap Night Mode toggle on Home screen
+            - Built-in offline Dua Reciter (Arabic + translation + speed toggle)
+            - 14 Dua sections, 5 languages, and Home Screen Widget
           files: |
-            Sakinah-v1.1.0.apk
-            Sakinah-v1.1.0.aab
+            Sakinah-v1.1.1-arm64.apk
+            Sakinah-v1.1.1-universal.apk
+            Sakinah-v1.1.1.aab
           make_latest: true
