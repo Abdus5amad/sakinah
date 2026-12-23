@@ -7,6 +7,7 @@ import '../services/widget_sync_service.dart';
 class AppState extends ChangeNotifier {
   static const _kLang = 'app_language';
   static const _kTheme = 'theme_mode';
+  static const _kReciter = 'qari_reciter';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
   static const _kShowTranslation = 'show_translation';
@@ -22,6 +23,7 @@ class AppState extends ChangeNotifier {
 
   AppLanguage _language = AppLanguage.en;
   ThemeMode _themeMode = ThemeMode.light;
+  QariReciter _reciter = QariReciter.alafasy;
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
   bool _showTranslation = true;
@@ -35,6 +37,7 @@ class AppState extends ChangeNotifier {
 
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
+  QariReciter get reciter => _reciter;
   double get arabicFontSize => _arabicFontSize;
   bool get showTransliteration => _showTransliteration;
   bool get showTranslation => _showTranslation;
@@ -58,40 +61,68 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    _prefs = await SharedPreferences.getInstance();
-    _language = AppLanguageMeta.fromCode(_prefs?.getString(_kLang));
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      _language = AppLanguageMeta.fromCode(_prefs?.getString(_kLang));
+      _reciter = QariReciterMeta.fromId(_prefs?.getString(_kReciter));
 
-    final themeName = _prefs?.getString(_kTheme);
-    if (themeName == 'dark') {
-      _themeMode = ThemeMode.dark;
-    } else if (themeName == 'system') {
-      _themeMode = ThemeMode.system;
-    } else {
-      _themeMode = ThemeMode.light;
-    }
+      final themeName = _prefs?.getString(_kTheme);
+      if (themeName == 'dark') {
+        _themeMode = ThemeMode.dark;
+      } else if (themeName == 'system') {
+        _themeMode = ThemeMode.system;
+      } else {
+        _themeMode = ThemeMode.light;
+      }
 
-    _arabicFontSize = _prefs?.getDouble(_kArabicSize) ?? 27.0;
-    _showTransliteration = _prefs?.getBool(_kShowTranslit) ?? true;
-    _showTranslation = _prefs?.getBool(_kShowTranslation) ?? true;
-    _bookmarks = (_prefs?.getStringList(_kBookmarks) ?? []).toSet();
+      _arabicFontSize = _prefs?.getDouble(_kArabicSize) ?? 27.0;
+      _showTransliteration = _prefs?.getBool(_kShowTranslit) ?? true;
+      _showTranslation = _prefs?.getBool(_kShowTranslation) ?? true;
+      _bookmarks = (_prefs?.getStringList(_kBookmarks) ?? []).toSet();
 
-    _tasbeehPresetId = _prefs?.getString(_kTasbeehPreset) ?? 'subhanallah';
-    _tasbeehCount = _prefs?.getInt(_kTasbeehCount) ?? 0;
-    _tasbeehTarget = _prefs?.getInt(_kTasbeehTarget) ?? 33;
-    _tasbeehCycles = _prefs?.getInt(_kTasbeehCycles) ?? 0;
+      _tasbeehPresetId = _prefs?.getString(_kTasbeehPreset) ?? 'subhanallah';
+      _tasbeehCount = _prefs?.getInt(_kTasbeehCount) ?? 0;
+      _tasbeehTarget = _prefs?.getInt(_kTasbeehTarget) ?? 33;
+      _tasbeehCycles = _prefs?.getInt(_kTasbeehCycles) ?? 0;
 
-    final savedDate = _prefs?.getString(_kTasbeehDate);
-    if (savedDate == _todayKey()) {
-      _tasbeehTodayTotal = _prefs?.getInt(_kTasbeehToday) ?? 0;
-    } else {
-      _tasbeehTodayTotal = 0;
-      _prefs?.setString(_kTasbeehDate, _todayKey());
-      _prefs?.setInt(_kTasbeehToday, 0);
+      final savedDate = _prefs?.getString(_kTasbeehDate);
+      if (savedDate == _todayKey()) {
+        _tasbeehTodayTotal = _prefs?.getInt(_kTasbeehToday) ?? 0;
+      } else {
+        _tasbeehTodayTotal = 0;
+        _prefs?.setString(_kTasbeehDate, _todayKey());
+        _prefs?.setInt(_kTasbeehToday, 0);
+      }
+    } catch (_) {
+      // Never block app launch if preferences storage is slow or unavailable.
     }
 
     notifyListeners();
-    // Sync widget in background so startup stays instant and smooth.
     Future.microtask(syncWidget);
+  }
+
+  Future<void> setLanguage(AppLanguage lang) async {
+    _language = lang;
+    notifyListeners();
+    await _prefs?.setString(_kLang, lang.code);
+    Future.microtask(syncWidget);
+  }
+
+  Future<void> setReciter(QariReciter reciter) async {
+    _reciter = reciter;
+    notifyListeners();
+    await _prefs?.setString(_kReciter, reciter.id);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    notifyListeners();
+    final val = mode == ThemeMode.dark
+        ? 'dark'
+        : mode == ThemeMode.system
+            ? 'system'
+            : 'light';
+    await _prefs?.setString(_kTheme, val);
   }
 
   Future<void> toggleNightMode(BuildContext context) async {
@@ -101,74 +132,56 @@ class AppState extends ChangeNotifier {
     await setThemeMode(isCurrentlyDark ? ThemeMode.light : ThemeMode.dark);
   }
 
-  Future<void> setLanguage(AppLanguage lang) async {
-    _language = lang;
-    await _prefs?.setString(_kLang, lang.code);
-    await syncWidget();
-    notifyListeners();
-  }
-
-  Future<void> setThemeMode(ThemeMode mode) async {
-    _themeMode = mode;
-    final val = mode == ThemeMode.dark
-        ? 'dark'
-        : mode == ThemeMode.system
-            ? 'system'
-            : 'light';
-    await _prefs?.setString(_kTheme, val);
-    notifyListeners();
-  }
-
   Future<void> setArabicFontSize(double size) async {
     _arabicFontSize = size.clamp(20.0, 38.0);
-    await _prefs?.setDouble(_kArabicSize, _arabicFontSize);
     notifyListeners();
+    await _prefs?.setDouble(_kArabicSize, _arabicFontSize);
   }
 
   Future<void> setShowTransliteration(bool value) async {
     _showTransliteration = value;
-    await _prefs?.setBool(_kShowTranslit, value);
     notifyListeners();
+    await _prefs?.setBool(_kShowTranslit, value);
   }
 
   Future<void> setShowTranslation(bool value) async {
     _showTranslation = value;
-    await _prefs?.setBool(_kShowTranslation, value);
     notifyListeners();
+    await _prefs?.setBool(_kShowTranslation, value);
   }
 
   bool isBookmarked(String duaId) => _bookmarks.contains(duaId);
 
-  Future<void> toggleBookmark(String duaId) async {
+  void toggleBookmark(String duaId) {
     if (_bookmarks.contains(duaId)) {
       _bookmarks.remove(duaId);
     } else {
       _bookmarks.add(duaId);
     }
-    await _prefs?.setStringList(_kBookmarks, _bookmarks.toList());
     notifyListeners();
+    _prefs?.setStringList(_kBookmarks, _bookmarks.toList());
   }
 
-  Future<void> selectTasbeehPreset(String presetId, int defaultTarget) async {
+  void selectTasbeehPreset(String presetId, int defaultTarget) {
     _tasbeehPresetId = presetId;
     _tasbeehCount = 0;
     _tasbeehCycles = 0;
     _tasbeehTarget = defaultTarget;
-    await _prefs?.setString(_kTasbeehPreset, _tasbeehPresetId);
-    await _prefs?.setInt(_kTasbeehCount, 0);
-    await _prefs?.setInt(_kTasbeehCycles, 0);
-    await _prefs?.setInt(_kTasbeehTarget, _tasbeehTarget);
     notifyListeners();
+    _prefs?.setString(_kTasbeehPreset, _tasbeehPresetId);
+    _prefs?.setInt(_kTasbeehCount, 0);
+    _prefs?.setInt(_kTasbeehCycles, 0);
+    _prefs?.setInt(_kTasbeehTarget, _tasbeehTarget);
   }
 
-  Future<void> setTasbeehTarget(int target) async {
+  void setTasbeehTarget(int target) {
     _tasbeehTarget = target;
     if (target > 0 && _tasbeehCount >= target) {
       _tasbeehCount = 0;
     }
-    await _prefs?.setInt(_kTasbeehTarget, _tasbeehTarget);
-    await _prefs?.setInt(_kTasbeehCount, _tasbeehCount);
     notifyListeners();
+    _prefs?.setInt(_kTasbeehTarget, _tasbeehTarget);
+    _prefs?.setInt(_kTasbeehCount, _tasbeehCount);
   }
 
   bool incrementTasbeeh() {
@@ -182,7 +195,6 @@ class AppState extends ChangeNotifier {
       cycleCompleted = true;
     }
 
-    // Notify immediately for zero-lag tap response; persist in background.
     notifyListeners();
     _prefs?.setInt(_kTasbeehCount, _tasbeehCount);
     _prefs?.setInt(_kTasbeehCycles, _tasbeehCycles);
@@ -191,12 +203,12 @@ class AppState extends ChangeNotifier {
     return cycleCompleted;
   }
 
-  Future<void> resetTasbeeh() async {
+  void resetTasbeeh() {
     _tasbeehCount = 0;
     _tasbeehCycles = 0;
-    await _prefs?.setInt(_kTasbeehCount, 0);
-    await _prefs?.setInt(_kTasbeehCycles, 0);
     notifyListeners();
+    _prefs?.setInt(_kTasbeehCount, 0);
+    _prefs?.setInt(_kTasbeehCycles, 0);
   }
 
   Future<void> syncWidget() async {
