@@ -3,10 +3,11 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -64,16 +65,44 @@ jobs:
       - name: Build Release App Bundle (Play Store)
         run: flutter build appbundle --release
 
+      - name: Prepare release files
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.0.0.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.0.0.aab
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: sakinah-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: Sakinah-v1.0.0.apk
           if-no-files-found: error
 
       - name: Upload AAB artifact (Play Store)
         uses: actions/upload-artifact@v4
         with:
           name: sakinah-release-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          path: Sakinah-v1.0.0.aab
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Sakinah v1.0.0
+          body: |
+            ## Sakinah — Daily Duas, Quranic Supplications & Tasbeeh
+
+            ### Downloads
+            - **`Sakinah-v1.0.0.apk`** — Direct Android installer (signed with debug key for testing)
+            - **`Sakinah-v1.0.0.aab`** — Android App Bundle format (Google Play Store)
+
+            ### Highlights
+            - Handcrafted Parchment & Emerald Night themes with animated splash screen
+            - 14 Dua sections (Morning, Evening, Night & Sleep, Quranic Rabbana, Eating, Study & Writing, Home, Masjid, Travel, Parents & Family, Forgiveness, Protection, Weather, Gratitude)
+            - 5 languages: English, Roman Urdu, Urdu (RTL), Hindi, Arabic (RTL)
+            - Digital Tasbeeh counter with haptic feedback and persistent state
+            - Native Android Home Screen Widget synced with the Dua of the Day
+          files: |
+            Sakinah-v1.0.0.apk
+            Sakinah-v1.0.0.aab
+          make_latest: true
