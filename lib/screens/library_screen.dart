@@ -1,0 +1,404 @@
+import 'package:flutter/material.dart';
+import '../data/categories_data.dart';
+import '../data/duas_data.dart';
+import '../l10n/strings.dart';
+import '../models/dua.dart';
+import '../state/app_state.dart';
+import '../theme/sakinah_theme.dart';
+import 'dua_detail_screen.dart';
+
+class LibraryScreen extends StatefulWidget {
+  final AppState appState;
+
+  const LibraryScreen({super.key, required this.appState});
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  bool _savedOnly = false;
+  String? _selectedCategoryId;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<DuaItem> _filteredDuas() {
+    final q = _query.trim().toLowerCase();
+    return kAllDuas.where((dua) {
+      if (_savedOnly && !widget.appState.isBookmarked(dua.id)) {
+        return false;
+      }
+      if (_selectedCategoryId != null &&
+          dua.categoryId != _selectedCategoryId) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return dua.title.en.toLowerCase().contains(q) ||
+          dua.title.romanUrdu.toLowerCase().contains(q) ||
+          dua.title.ur.contains(q) ||
+          dua.title.hi.contains(q) ||
+          dua.title.ar.contains(q) ||
+          dua.translation.en.toLowerCase().contains(q) ||
+          dua.translation.romanUrdu.toLowerCase().contains(q) ||
+          dua.transliteration.toLowerCase().contains(q) ||
+          dua.arabic.contains(q) ||
+          dua.reference.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final lang = widget.appState.language;
+    final s = AppStrings(lang);
+    final duas = _filteredDuas();
+
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            child: Row(
+              children: [
+                Text(
+                  s.navLibrary,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const Spacer(),
+                _FilterToggle(
+                  savedOnly: _savedOnly,
+                  allLabel: s.allDuas,
+                  savedLabel: s.saved,
+                  onChanged: (v) => setState(() => _savedOnly = v),
+                ),
+              ],
+            ),
+          ),
+
+          // Search field
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              style: TextStyle(fontSize: 14, color: p.ink),
+              decoration: InputDecoration(
+                hintText: s.searchHint,
+                hintStyle: TextStyle(fontSize: 13.5, color: p.inkMuted),
+                prefixIcon: Icon(Icons.search_rounded, color: p.inkMuted),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(Icons.close_rounded, color: p.inkMuted),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: p.surface,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: p.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: p.primary, width: 1.4),
+                ),
+              ),
+            ),
+          ),
+
+          // Category chips
+          SizedBox(
+            height: 52,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+              scrollDirection: Axis.horizontal,
+              children: [
+                _CategoryChip(
+                  label: s.allDuas,
+                  selected: _selectedCategoryId == null,
+                  onTap: () => setState(() => _selectedCategoryId = null),
+                ),
+                ...kDuaCategories.map(
+                  (cat) => Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8),
+                    child: _CategoryChip(
+                      label: cat.name.of(lang),
+                      selected: _selectedCategoryId == cat.id,
+                      onTap: () => setState(() {
+                        _selectedCategoryId =
+                            _selectedCategoryId == cat.id ? null : cat.id;
+                      }),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          Expanded(
+            child: duas.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _savedOnly
+                                ? Icons.bookmark_border_rounded
+                                : Icons.search_off_rounded,
+                            size: 40,
+                            color: p.inkMuted.withValues(alpha: 0.6),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _savedOnly ? s.noSaved : s.noResults,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: p.inkMuted,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                    itemCount: duas.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final dua = duas[index];
+                      final bookmarked = widget.appState.isBookmarked(dua.id);
+                      return _DuaListCard(
+                        dua: dua,
+                        lang: lang,
+                        bookmarked: bookmarked,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => DuaDetailScreen(
+                                appState: widget.appState,
+                                dua: dua,
+                              ),
+                            ),
+                          );
+                        },
+                        onBookmark: () =>
+                            widget.appState.toggleBookmark(dua.id),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterToggle extends StatelessWidget {
+  final bool savedOnly;
+  final String allLabel;
+  final String savedLabel;
+  final ValueChanged<bool> onChanged;
+
+  const _FilterToggle({
+    required this.savedOnly,
+    required this.allLabel,
+    required this.savedLabel,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: p.surfaceMuted,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _pill(context, allLabel, !savedOnly, () => onChanged(false)),
+          _pill(context, savedLabel, savedOnly, () => onChanged(true)),
+        ],
+      ),
+    );
+  }
+
+  Widget _pill(
+    BuildContext context,
+    String text,
+    bool active,
+    VoidCallback onTap,
+  ) {
+    final p = context.palette;
+    return InkWell(
+      borderRadius: BorderRadius.circular(7),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: active ? p.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+            color: active ? p.primary : p.inkMuted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? p.primary : p.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? p.primary : p.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w500,
+            color: selected
+                ? Theme.of(context).colorScheme.onPrimary
+                : p.inkMuted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DuaListCard extends StatelessWidget {
+  final DuaItem dua;
+  final AppLanguage lang;
+  final bool bookmarked;
+  final VoidCallback onTap;
+  final VoidCallback onBookmark;
+
+  const _DuaListCard({
+    required this.dua,
+    required this.lang,
+    required this.bookmarked,
+    required this.onTap,
+    required this.onBookmark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: p.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dua.title.of(lang),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        dua.arabic,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: arabicTextStyle(
+                          fontSize: 19,
+                          color: p.primary,
+                          height: 1.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    dua.reference,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: p.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onBookmark,
+              icon: Icon(
+                bookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: bookmarked ? p.gold : p.inkMuted,
+                size: 21,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
