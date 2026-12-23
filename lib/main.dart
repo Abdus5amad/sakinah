@@ -23,41 +23,65 @@ class SakinahApp extends StatefulWidget {
 
 class _SakinahAppState extends State<SakinahApp> {
   final AppState _appState = AppState();
+  late final ThemeData _lightTheme = buildSakinahTheme(Brightness.light);
+  late final ThemeData _darkTheme = buildSakinahTheme(Brightness.dark);
+
+  late AppLanguage _lastLang = _appState.language;
+  late ThemeMode _lastThemeMode = _appState.themeMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onAppStateChanged);
+  }
+
+  void _onAppStateChanged() {
+    // Only rebuild MaterialApp when language or themeMode actually changes.
+    // Tasbeeh taps, bookmarks, and font sliders stay local and silky smooth.
+    if (_appState.language != _lastLang ||
+        _appState.themeMode != _lastThemeMode) {
+      setState(() {
+        _lastLang = _appState.language;
+        _lastThemeMode = _appState.themeMode;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onAppStateChanged);
+    _appState.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _appState,
-      builder: (context, _) {
-        final lang = _appState.language;
-        return MaterialApp(
-          title: 'Sakinah',
-          debugShowCheckedModeBanner: false,
-          themeMode: _appState.themeMode,
-          theme: buildSakinahTheme(Brightness.light),
-          darkTheme: buildSakinahTheme(Brightness.dark),
-          locale: lang.locale,
-          supportedLocales: const [
-            Locale('en'),
-            Locale('ur'),
-            Locale('hi'),
-            Locale('ar'),
-          ],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          builder: (context, child) {
-            return Directionality(
-              textDirection:
-                  lang.isRtl ? TextDirection.rtl : TextDirection.ltr,
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
-          home: SplashScreen(appState: _appState),
+    return MaterialApp(
+      title: 'Sakinah',
+      debugShowCheckedModeBanner: false,
+      themeMode: _lastThemeMode,
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      locale: _lastLang.locale,
+      supportedLocales: const [
+        Locale('en'),
+        Locale('ur'),
+        Locale('hi'),
+        Locale('ar'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) {
+        return Directionality(
+          textDirection:
+              _lastLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
         );
       },
+      home: SplashScreen(appState: _appState),
     );
   }
 }
