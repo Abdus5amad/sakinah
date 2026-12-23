@@ -1,0 +1,108 @@
+import '../models/dua.dart';
+
+const List<TasbeehPreset> kTasbeehPresets = [
+  TasbeehPreset(
+    id: 'subhanallah',
+    arabic: 'سُبْحَانَ اللَّهِ',
+    transliteration: 'SubhanAllah',
+    meaning: LocalizedText(
+      en: 'Glory be to Allah',
+      romanUrdu: 'Allah paak hai',
+      ur: 'اللہ پاک ہے',
+      hi: 'अल्लाह पाक है',
+      ar: 'تنزيه الله عن كل نقص',
+    ),
+    defaultTarget: 33,
+  ),
+  TasbeehPreset(
+    id: 'alhamdulillah',
+    arabic: 'الْحَمْدُ لِلَّهِ',
+    transliteration: 'Alhamdulillah',
+    meaning: LocalizedText(
+      en: 'All praise is due to Allah',
+      romanUrdu: 'Tamam tareefein Allah ke liye hain',
+      ur: 'تمام تعریفیں اللہ کے لیے ہیں',
+      hi: 'तमाम तारीफ़ें अल्लाह के लिए हैं',
+      ar: 'الثناء الكامل لله وحده',
+    ),
+    defaultTarget: 33,
+  ),
+  TasbeehPreset(
+    id: 'allahuakbar',
+    arabic: 'اللَّهُ أَكْبَرُ',
+    transliteration: 'Allahu Akbar',
+    meaning: LocalizedText(
+      en: 'Allah is the Greatest',
+      romanUrdu: 'Allah sab se bada hai',
+      ur: 'اللہ سب سے بڑا ہے',
+      hi: 'अल्लाह सबसे बड़ा है',
+      ar: 'الله أعظم من كل شيء',
+    ),
+    defaultTarget: 34,
+  ),
+  TasbeehPreset(
+    id: 'astaghfirullah',
+    arabic: 'أَسْتَغْفِرُ اللَّهَ',
+    transliteration: 'Astaghfirullah',
+    meaning: LocalizedText(
+      en: 'I seek forgiveness from Allah',
+      romanUrdu: 'Main Allah se maafi maangta hoon',
+      ur: 'میں اللہ سے معافی مانگتا ہوں',
+      hi: 'मैं अल्लाह से माफ़ी माँगता हूँ',
+      ar: 'أطلب المغفرة من الله',
+    ),
+    defaultTarget: 100,
+  ),
+  TasbeehPreset(
+    id: 'lailaha',
+    arabic: 'لَا إِلَهَ إِلَّا اللَّهُ',
+    transliteration: 'La ilaha illallah',
+    meaning: LocalizedText(
+      en: 'There is no deity worthy of worship except Allah',
+      romanUrdu: 'Allah ke siwa koi ibadat ke laiq nahi',
+      ur: 'اللہ کے سوا کوئی معبود نہیں',
+      hi: 'अल्लाह के सिवा कोई माबूद नहीं',
+      ar: 'لا معبود بحق إلا الله',
+    ),
+    defaultTarget: 100,
+  ),
+  TasbeehPreset(
+    id: 'subhanallah_wabihamdihi',
+    arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    transliteration: 'SubhanAllahi wa bihamdihi',
+    meaning: LocalizedText(
+      en: 'Glory and praise be to Allah',
+      romanUrdu: 'Allah paak hai aur usi ki tareef hai',
+      ur: 'اللہ پاک ہے اور اسی کی تعریف ہے',
+      hi: 'अल्लाह पाक है और उसी की तारीफ़ है',
+      ar: 'تسبيح الله مع حمده',
+    ),
+    defaultTarget: 100,
+  ),
+  TasbeehPreset(
+    id: 'durood',
+    arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+    transliteration: 'Allahumma salli ala Muhammad',
+    meaning: LocalizedText(
+      en: 'O Allah, send blessings upon Muhammad',
+      romanUrdu: 'Aye Allah, Muhammad ﷺ par rahmat bhej',
+      ur: 'اے اللہ، محمد ﷺ پر درود و سلام بھیج',
+      hi: 'ऐ अल्लाह, मुहम्मद ﷺ पर रहमत भेज',
+      ar: 'طلب الصلاة على النبي ﷺ',
+    ),
+    defaultTarget: 100,
+  ),
+  TasbeehPreset(
+    id: 'hawqala',
+    arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+    transliteration: 'La hawla wa la quwwata illa billah',
+    meaning: LocalizedText(
+      en: 'There is no power nor strength except through Allah',
+      romanUrdu: 'Koi taqat aur quwwat nahi magar Allah ke saath',
+      ur: 'کوئی طاقت اور قوت نہیں مگر اللہ کی طرف سے',
+      hi: 'कोई ताक़त और क़ुव्वत नहीं मगर अल्लाह की तरफ़ से',
+      ar: 'الاستعانة الكاملة بالله',
+    ),
+    defaultTarget: 33,
+  ),
+];
