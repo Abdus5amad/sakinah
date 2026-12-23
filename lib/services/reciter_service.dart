@@ -1,123 +1,108 @@
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import '../models/dua.dart';
 
-enum ReciterStatus { idle, speakingArabic, speakingTranslation }
+enum ReciterPlayState { idle, loading, playing, paused, error }
 
+/// Streams authentic human Qari recitations from EveryAyah.com.
+/// Zero AI/synthetic TTS voice is used.
 class ReciterService extends ChangeNotifier {
-  final FlutterTts _tts = FlutterTts();
-  bool _initialized = false;
-  ReciterStatus _status = ReciterStatus.idle;
-  double _rate = 0.42; // Calm, clear recitation pace (flutter_tts scale 0.0–1.0)
-  String? _lastError;
+  final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<PlayerState>? _stateSub;
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<Duration>? _durSub;
 
-  ReciterStatus get status => _status;
-  bool get isSpeaking => _status != ReciterStatus.idle;
-  double get rate => _rate;
-  String? get lastError => _lastError;
+  ReciterPlayState _playState = ReciterPlayState.idle;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  String? _currentUrl;
+  String? _errorMessage;
 
-  String get rateLabel {
-    if (_rate <= 0.36) return '0.75×';
-    if (_rate <= 0.45) return '0.9×';
-    return '1.0×';
+  ReciterPlayState get playState => _playState;
+  Duration get position => _position;
+  Duration get duration => _duration;
+  String? get errorMessage => _errorMessage;
+  bool get isPlaying => _playState == ReciterPlayState.playing;
+  bool get isLoading => _playState == ReciterPlayState.loading;
+
+  double get progress {
+    if (_duration.inMilliseconds <= 0) return 0.0;
+    return (_position.inMilliseconds / _duration.inMilliseconds)
+        .clamp(0.0, 1.0);
   }
 
-  Future<void> _ensureInitialized() async {
-    if (_initialized) return;
-    _initialized = true;
-
-    await _tts.setPitch(1.0);
-    await _tts.setVolume(1.0);
-    await _tts.setSpeechRate(_rate);
-
-    _tts.setCompletionHandler(() {
-      _status = ReciterStatus.idle;
+  ReciterService() {
+    _stateSub = _player.onPlayerStateChanged.listen((state) {
+      if (state == PlayerState.playing) {
+        _playState = ReciterPlayState.playing;
+      } else if (state == PlayerState.paused) {
+        _playState = ReciterPlayState.paused;
+      } else if (state == PlayerState.completed) {
+        _playState = ReciterPlayState.idle;
+        _position = Duration.zero;
+      } else if (state == PlayerState.stopped) {
+        _playState = ReciterPlayState.idle;
+      }
       notifyListeners();
     });
-    _tts.setCancelHandler(() {
-      _status = ReciterStatus.idle;
+
+    _posSub = _player.onPositionChanged.listen((pos) {
+      _position = pos;
       notifyListeners();
     });
-    _tts.setErrorHandler((msg) {
-      _lastError = msg.toString();
-      _status = ReciterStatus.idle;
+
+    _durSub = _player.onDurationChanged.listen((dur) {
+      _duration = dur;
       notifyListeners();
     });
   }
 
-  Future<void> cycleSpeed() async {
-    if (_rate <= 0.36) {
-      _rate = 0.42;
-    } else if (_rate <= 0.45) {
-      _rate = 0.50;
-    } else {
-      _rate = 0.34;
+  Future<void> togglePlay(DuaItem dua, QariReciter reciter) async {
+    final url = dua.audioUrlFor(reciter);
+    if (url == null) return;
+
+    if (_playState == ReciterPlayState.playing && _currentUrl == url) {
+      await _player.pause();
+      return;
     }
-    if (_initialized) {
-      await _tts.setSpeechRate(_rate);
+    if (_playState == ReciterPlayState.paused && _currentUrl == url) {
+      await _player.resume();
+      return;
     }
+
+    _errorMessage = null;
+    _currentUrl = url;
+    _playState = ReciterPlayState.loading;
+    _position = Duration.zero;
+    _duration = Duration.zero;
     notifyListeners();
-  }
 
-  Future<bool> speakArabic(String arabicText) async {
-    _lastError = null;
-    await _ensureInitialized();
-    await _tts.stop();
-
-    final available = await _tts.isLanguageAvailable('ar-SA');
-    final fallbackAvailable =
-        available == true ? true : (await _tts.isLanguageAvailable('ar') == true);
-
-    if (available == true) {
-      await _tts.setLanguage('ar-SA');
-    } else if (fallbackAvailable) {
-      await _tts.setLanguage('ar');
-    } else {
-      _lastError = 'arabic_unavailable';
-      _status = ReciterStatus.idle;
+    try {
+      await _player.stop();
+      await _player.play(UrlSource(url));
+    } catch (e) {
+      _playState = ReciterPlayState.error;
+      _errorMessage =
+          'Could not stream recitation. Check your internet connection and try again.';
       notifyListeners();
-      return false;
     }
-
-    await _tts.setSpeechRate(_rate);
-    _status = ReciterStatus.speakingArabic;
-    notifyListeners();
-    await _tts.speak(arabicText);
-    return true;
-  }
-
-  Future<void> speakTranslation(String text, AppLanguage lang) async {
-    _lastError = null;
-    await _ensureInitialized();
-    await _tts.stop();
-
-    final localeCode = switch (lang) {
-      AppLanguage.en => 'en-US',
-      AppLanguage.romanUrdu => 'en-IN',
-      AppLanguage.ur => 'ur-PK',
-      AppLanguage.hi => 'hi-IN',
-      AppLanguage.ar => 'ar-SA',
-    };
-
-    await _tts.setLanguage(localeCode);
-    await _tts.setSpeechRate(_rate);
-    _status = ReciterStatus.speakingTranslation;
-    notifyListeners();
-    await _tts.speak(text);
   }
 
   Future<void> stop() async {
-    if (!_initialized) return;
-    await _tts.stop();
-    _status = ReciterStatus.idle;
+    _currentUrl = null;
+    _position = Duration.zero;
+    _playState = ReciterPlayState.idle;
     notifyListeners();
+    await _player.stop();
   }
 
   @override
   void dispose() {
-    if (_initialized) {
-      _tts.stop();
-    }
+    _stateSub?.cancel();
+    _posSub?.cancel();
+    _durSub?.cancel();
+    _player.dispose();
     super.dispose();
   }
 }
