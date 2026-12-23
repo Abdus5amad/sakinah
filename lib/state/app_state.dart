@@ -85,12 +85,20 @@ class AppState extends ChangeNotifier {
       _tasbeehTodayTotal = _prefs?.getInt(_kTasbeehToday) ?? 0;
     } else {
       _tasbeehTodayTotal = 0;
-      await _prefs?.setString(_kTasbeehDate, _todayKey());
-      await _prefs?.setInt(_kTasbeehToday, 0);
+      _prefs?.setString(_kTasbeehDate, _todayKey());
+      _prefs?.setInt(_kTasbeehToday, 0);
     }
 
-    await syncWidget();
     notifyListeners();
+    // Sync widget in background so startup stays instant and smooth.
+    Future.microtask(syncWidget);
+  }
+
+  Future<void> toggleNightMode(BuildContext context) async {
+    final isCurrentlyDark = _themeMode == ThemeMode.dark ||
+        (_themeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    await setThemeMode(isCurrentlyDark ? ThemeMode.light : ThemeMode.dark);
   }
 
   Future<void> setLanguage(AppLanguage lang) async {
@@ -163,7 +171,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> incrementTasbeeh() async {
+  bool incrementTasbeeh() {
     var cycleCompleted = false;
     _tasbeehCount += 1;
     _tasbeehTodayTotal += 1;
@@ -174,11 +182,12 @@ class AppState extends ChangeNotifier {
       cycleCompleted = true;
     }
 
-    await _prefs?.setInt(_kTasbeehCount, _tasbeehCount);
-    await _prefs?.setInt(_kTasbeehCycles, _tasbeehCycles);
-    await _prefs?.setInt(_kTasbeehToday, _tasbeehTodayTotal);
-    await _prefs?.setString(_kTasbeehDate, _todayKey());
+    // Notify immediately for zero-lag tap response; persist in background.
     notifyListeners();
+    _prefs?.setInt(_kTasbeehCount, _tasbeehCount);
+    _prefs?.setInt(_kTasbeehCycles, _tasbeehCycles);
+    _prefs?.setInt(_kTasbeehToday, _tasbeehTodayTotal);
+    _prefs?.setString(_kTasbeehDate, _todayKey());
     return cycleCompleted;
   }
 
