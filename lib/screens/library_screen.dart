@@ -54,12 +54,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final lang = widget.appState.language;
-    final s = AppStrings(lang);
-    final duas = _filteredDuas();
+    return ListenableBuilder(
+      listenable: widget.appState,
+      builder: (context, _) {
+        final p = context.palette;
+        final lang = widget.appState.language;
+        final s = AppStrings(lang);
+        final duas = _filteredDuas();
 
-    return SafeArea(
+        return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -206,6 +209,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }
