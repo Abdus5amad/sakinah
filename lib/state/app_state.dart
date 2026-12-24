@@ -2,16 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/duas_data.dart';
 import '../models/dua.dart';
+import '../models/salah.dart';
+import '../services/reciter_service.dart';
 import '../services/widget_sync_service.dart';
 
 class AppState extends ChangeNotifier {
   static const _kLang = 'app_language';
   static const _kTheme = 'theme_mode';
   static const _kReciter = 'qari_reciter';
+  static const _kMadhhab = 'madhhab';
+  static const _kBeginnerMode = 'beginner_mode';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
   static const _kShowTranslation = 'show_translation';
   static const _kBookmarks = 'bookmarked_duas';
+  static const _kCompletedSteps = 'completed_guide_steps';
+  static const _kBookmarkedSteps = 'bookmarked_guide_steps';
   static const _kTasbeehPreset = 'tasbeeh_preset_id';
   static const _kTasbeehCount = 'tasbeeh_count';
   static const _kTasbeehTarget = 'tasbeeh_target';
@@ -20,14 +26,19 @@ class AppState extends ChangeNotifier {
   static const _kTasbeehDate = 'tasbeeh_today_date';
 
   SharedPreferences? _prefs;
+  final ReciterService reciterService = ReciterService();
 
   AppLanguage _language = AppLanguage.en;
   ThemeMode _themeMode = ThemeMode.light;
   QariReciter _reciter = QariReciter.alafasy;
+  Madhhab _madhhab = Madhhab.hanafi;
+  bool _beginnerMode = true;
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
   bool _showTranslation = true;
   Set<String> _bookmarks = {};
+  Set<String> _completedSteps = {};
+  Set<String> _bookmarkedSteps = {};
 
   String _tasbeehPresetId = 'subhanallah';
   int _tasbeehCount = 0;
@@ -38,10 +49,14 @@ class AppState extends ChangeNotifier {
   AppLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
   QariReciter get reciter => _reciter;
+  Madhhab get madhhab => _madhhab;
+  bool get beginnerMode => _beginnerMode;
   double get arabicFontSize => _arabicFontSize;
   bool get showTransliteration => _showTransliteration;
   bool get showTranslation => _showTranslation;
   Set<String> get bookmarks => _bookmarks;
+  Set<String> get completedSteps => _completedSteps;
+  Set<String> get bookmarkedSteps => _bookmarkedSteps;
 
   String get tasbeehPresetId => _tasbeehPresetId;
   int get tasbeehCount => _tasbeehCount;
@@ -65,6 +80,8 @@ class AppState extends ChangeNotifier {
       _prefs = await SharedPreferences.getInstance();
       _language = AppLanguageMeta.fromCode(_prefs?.getString(_kLang));
       _reciter = QariReciterMeta.fromId(_prefs?.getString(_kReciter));
+      _madhhab = MadhhabMeta.fromId(_prefs?.getString(_kMadhhab));
+      _beginnerMode = _prefs?.getBool(_kBeginnerMode) ?? true;
 
       final themeName = _prefs?.getString(_kTheme);
       if (themeName == 'dark') {
@@ -79,6 +96,10 @@ class AppState extends ChangeNotifier {
       _showTransliteration = _prefs?.getBool(_kShowTranslit) ?? true;
       _showTranslation = _prefs?.getBool(_kShowTranslation) ?? true;
       _bookmarks = (_prefs?.getStringList(_kBookmarks) ?? []).toSet();
+      _completedSteps =
+          (_prefs?.getStringList(_kCompletedSteps) ?? []).toSet();
+      _bookmarkedSteps =
+          (_prefs?.getStringList(_kBookmarkedSteps) ?? []).toSet();
 
       _tasbeehPresetId = _prefs?.getString(_kTasbeehPreset) ?? 'subhanallah';
       _tasbeehCount = _prefs?.getInt(_kTasbeehCount) ?? 0;
@@ -112,6 +133,18 @@ class AppState extends ChangeNotifier {
     _reciter = reciter;
     notifyListeners();
     await _prefs?.setString(_kReciter, reciter.id);
+  }
+
+  Future<void> setMadhhab(Madhhab madhhab) async {
+    _madhhab = madhhab;
+    notifyListeners();
+    await _prefs?.setString(_kMadhhab, madhhab.id);
+  }
+
+  Future<void> setBeginnerMode(bool enabled) async {
+    _beginnerMode = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_kBeginnerMode, enabled);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -160,6 +193,34 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     _prefs?.setStringList(_kBookmarks, _bookmarks.toList());
+  }
+
+  bool isStepCompleted(String stepId) => _completedSteps.contains(stepId);
+
+  void toggleStepCompleted(String stepId) {
+    if (_completedSteps.contains(stepId)) {
+      _completedSteps.remove(stepId);
+    } else {
+      _completedSteps.add(stepId);
+    }
+    notifyListeners();
+    _prefs?.setStringList(_kCompletedSteps, _completedSteps.toList());
+  }
+
+  int completedCountFor(List<GuideStep> steps) {
+    return steps.where((s) => _completedSteps.contains(s.id)).length;
+  }
+
+  bool isStepBookmarked(String stepId) => _bookmarkedSteps.contains(stepId);
+
+  void toggleStepBookmark(String stepId) {
+    if (_bookmarkedSteps.contains(stepId)) {
+      _bookmarkedSteps.remove(stepId);
+    } else {
+      _bookmarkedSteps.add(stepId);
+    }
+    notifyListeners();
+    _prefs?.setStringList(_kBookmarkedSteps, _bookmarkedSteps.toList());
   }
 
   void selectTasbeehPreset(String presetId, int defaultTarget) {
@@ -219,5 +280,11 @@ class AppState extends ChangeNotifier {
       translation: dua.translation.of(_language),
       reference: dua.reference,
     );
+  }
+
+  @override
+  void dispose() {
+    reciterService.dispose();
+    super.dispose();
   }
 }
