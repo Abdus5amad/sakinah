@@ -164,10 +164,10 @@ class _MainShellState extends State<MainShell> {
                 selectedIcon: const Icon(Icons.menu_book_rounded),
                 label: s.navLibrary,
               ),
-              const NavigationDestination(
-                icon: Icon(Icons.mosque_outlined),
-                selectedIcon: Icon(Icons.mosque_rounded),
-                label: 'Namaz',
+              NavigationDestination(
+                icon: const Icon(Icons.mosque_outlined),
+                selectedIcon: const Icon(Icons.mosque_rounded),
+                label: s.navNamaz,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.radio_button_checked_outlined),
