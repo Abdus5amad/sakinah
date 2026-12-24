@@ -4,6 +4,7 @@ import '../models/dua.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import 'info_page_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppState appState;
@@ -118,7 +119,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tap play to preview voice (Surah Al-Fatihah 1:1) · Tap name to select',
+                      'Tap play to preview voice (Al-Fatihah 1:1) · Tap row to select',
                       style: TextStyle(fontSize: 12.5, color: p.inkMuted),
                     ),
                     const SizedBox(height: 14),
@@ -144,8 +145,8 @@ class SettingsScreen extends StatelessWidget {
                               Navigator.of(ctx).pop();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                      'Reciter set to ${r.displayName}'),
+                                  content:
+                                      Text('Reciter set to ${r.displayName}'),
                                   behavior: SnackBarBehavior.floating,
                                   duration: const Duration(seconds: 2),
                                 ),
@@ -164,13 +165,11 @@ class SettingsScreen extends StatelessWidget {
                               ),
                               child: Row(
                                 children: [
-                                  // Preview Voice button
                                   Material(
                                     color: playing ? p.primary : p.surface,
                                     shape: CircleBorder(
                                       side: BorderSide(
-                                        color:
-                                            playing ? p.primary : p.border,
+                                        color: playing ? p.primary : p.border,
                                       ),
                                     ),
                                     child: InkWell(
@@ -253,16 +252,6 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       );
                     }),
-                    if (reciterService.errorMessage != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        reciterService.errorMessage!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFFB33A3A),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -339,315 +328,440 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  void _confirmClearAudio(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear downloaded audio?'),
+        content: const Text(
+          'Removes all cached Qari MP3 files from this device. You can download them again anytime.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await appState.reciterService.clearAllDownloadedAudio();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Downloaded audio cache cleared.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmResetData(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset local progress?'),
+        content: const Text(
+          'Clears bookmarks, Tasbeeh counts, and Salah/Wudu lesson progress stored on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await appState.resetAllProgress();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Local progress reset.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final reciterService = appState.reciterService;
+
     return ListenableBuilder(
-      listenable: appState,
+      listenable: Listenable.merge([appState, reciterService]),
       builder: (context, _) {
         final p = context.palette;
         final s = AppStrings(appState.language);
 
         return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-        children: [
-          Text(
-            s.navSettings,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 20),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            children: [
+              Text(
+                s.navSettings,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 20),
 
-          // Language section
-          _SectionLabel(label: s.language),
-          _CardBox(
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              leading: Icon(Icons.language_rounded, color: p.primary),
-              title: Text(
-                appState.language.nativeName,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: p.ink,
+              // ── LANGUAGE & AUDIO ────────────────────────────────────────────
+              _SectionLabel(label: s.language),
+              _CardBox(
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 2),
+                      leading: Icon(Icons.language_rounded, color: p.primary),
+                      title: Text(
+                        appState.language.nativeName,
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: p.ink),
+                      ),
+                      subtitle: Text(
+                        appState.language.subtitle,
+                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                      ),
+                      trailing:
+                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+                      onTap: () => _showLanguagePicker(context, s),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 2),
+                      leading: Icon(Icons.record_voice_over_outlined,
+                          color: p.primary),
+                      title: Text(
+                        appState.reciter.displayName,
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: p.ink),
+                      ),
+                      subtitle: Text(
+                        'Audio & Reciter · tap to preview voices',
+                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                      ),
+                      trailing:
+                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+                      onTap: () => _showReciterPicker(context),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 2),
+                      leading: Icon(Icons.balance_rounded, color: p.primary),
+                      title: Text(
+                        appState.madhhab.displayName,
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: p.ink),
+                      ),
+                      subtitle: Text(
+                        s.madhhabLabel,
+                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                      ),
+                      trailing:
+                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+                      onTap: () => _showMadhhabPicker(context),
+                    ),
+                  ],
                 ),
               ),
-              subtitle: Text(
-                appState.language.subtitle,
-                style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-              onTap: () => _showLanguagePicker(context, s),
-            ),
-          ),
 
-          const SizedBox(height: 22),
+              const SizedBox(height: 22),
 
-          // Reciter section
-          const _SectionLabel(label: 'Qari Reciter'),
-          _CardBox(
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              leading: Icon(Icons.record_voice_over_outlined, color: p.primary),
-              title: Text(
-                appState.reciter.displayName,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: p.ink,
-                ),
-              ),
-              subtitle: Text(
-                'Tap to preview voices & switch Qari',
-                style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-              onTap: () => _showReciterPicker(context),
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          // Madhhab section
-          const _SectionLabel(label: 'Namaz Madhhab'),
-          _CardBox(
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              leading: Icon(Icons.balance_rounded, color: p.primary),
-              title: Text(
-                appState.madhhab.displayName,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: p.ink,
-                ),
-              ),
-              subtitle: Text(
-                'Shown inside Step-by-Step Namaz & Wudu notes',
-                style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-              onTap: () => _showMadhhabPicker(context),
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          // Appearance
-          _SectionLabel(label: s.appearance),
-          _CardBox(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  _ThemeOption(
-                    label: s.themeLight,
-                    icon: Icons.wb_sunny_outlined,
-                    selected: appState.themeMode == ThemeMode.light,
-                    onTap: () => appState.setThemeMode(ThemeMode.light),
-                  ),
-                  const SizedBox(width: 8),
-                  _ThemeOption(
-                    label: s.themeDark,
-                    icon: Icons.nights_stay_outlined,
-                    selected: appState.themeMode == ThemeMode.dark,
-                    onTap: () => appState.setThemeMode(ThemeMode.dark),
-                  ),
-                  const SizedBox(width: 8),
-                  _ThemeOption(
-                    label: s.themeSystem,
-                    icon: Icons.brightness_auto_outlined,
-                    selected: appState.themeMode == ThemeMode.system,
-                    onTap: () => appState.setThemeMode(ThemeMode.system),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          // Reading preferences
-          _SectionLabel(label: s.reading),
-          _CardBox(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              // ── APPEARANCE ──────────────────────────────────────────────────
+              _SectionLabel(label: s.appearance),
+              _CardBox(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
                     children: [
-                      Row(
+                      _ThemeOption(
+                        label: s.themeLight,
+                        icon: Icons.wb_sunny_outlined,
+                        selected: appState.themeMode == ThemeMode.light,
+                        onTap: () => appState.setThemeMode(ThemeMode.light),
+                      ),
+                      const SizedBox(width: 8),
+                      _ThemeOption(
+                        label: s.themeDark,
+                        icon: Icons.nights_stay_outlined,
+                        selected: appState.themeMode == ThemeMode.dark,
+                        onTap: () => appState.setThemeMode(ThemeMode.dark),
+                      ),
+                      const SizedBox(width: 8),
+                      _ThemeOption(
+                        label: s.themeSystem,
+                        icon: Icons.brightness_auto_outlined,
+                        selected: appState.themeMode == ThemeMode.system,
+                        onTap: () => appState.setThemeMode(ThemeMode.system),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // ── READING & NOTIFICATIONS ─────────────────────────────────────
+              _SectionLabel(label: s.reading),
+              _CardBox(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            s.arabicFontSize,
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w500,
-                              color: p.ink,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                s.arabicFontSize,
+                                style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: p.ink),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${appState.arabicFontSize.round()}',
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: p.gold),
+                              ),
+                            ],
                           ),
-                          const Spacer(),
-                          Text(
-                            '${appState.arabicFontSize.round()}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: p.gold,
+                          Slider(
+                            value: appState.arabicFontSize,
+                            min: 20,
+                            max: 38,
+                            divisions: 18,
+                            onChanged: appState.setArabicFontSize,
+                            onChangeEnd: appState.persistArabicFontSize,
+                          ),
+                          Center(
+                            child: Text(
+                              'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                              style: arabicTextStyle(
+                                fontSize: appState.arabicFontSize,
+                                color: p.ink,
+                                height: 1.7,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      Slider(
-                        value: appState.arabicFontSize,
-                        min: 20,
-                        max: 38,
-                        divisions: 18,
-                        onChanged: appState.setArabicFontSize,
-                        onChangeEnd: appState.persistArabicFontSize,
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.showTransliteration,
+                      onChanged: appState.setShowTransliteration,
+                      title: Text(s.showTransliteration,
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.showTranslation,
+                      onChanged: appState.setShowTranslation,
+                      title: Text(s.showTranslation,
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.beginnerMode,
+                      onChanged: appState.setBeginnerMode,
+                      title: Text(s.beginnerTips,
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.dailyReminderEnabled,
+                      onChanged: appState.setDailyReminderEnabled,
+                      title: Text('Daily Dua Reminder Preference',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                      subtitle: Text(
+                        'Saved locally (OS notification alerts coming soon)',
+                        style: TextStyle(fontSize: 11.5, color: p.inkMuted),
                       ),
-                      Center(
-                        child: Text(
-                          'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                          style: arabicTextStyle(
-                            fontSize: appState.arabicFontSize,
-                            color: p.ink,
-                            height: 1.7,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Divider(height: 1, color: p.border),
-                SwitchListTile(
-                  value: appState.showTransliteration,
-                  onChanged: appState.setShowTransliteration,
-                  title: Text(
-                    s.showTransliteration,
-                    style: TextStyle(fontSize: 14.5, color: p.ink),
-                  ),
-                ),
-                Divider(height: 1, color: p.border),
-                SwitchListTile(
-                  value: appState.showTranslation,
-                  onChanged: appState.setShowTranslation,
-                  title: Text(
-                    s.showTranslation,
-                    style: TextStyle(fontSize: 14.5, color: p.ink),
-                  ),
-                ),
-                Divider(height: 1, color: p.border),
-                SwitchListTile(
-                  value: appState.beginnerMode,
-                  onChanged: appState.setBeginnerMode,
-                  title: Text(
-                    'Beginner Namaz tips',
-                    style: TextStyle(fontSize: 14.5, color: p.ink),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
 
-          const SizedBox(height: 22),
+              const SizedBox(height: 22),
 
-          // Home Screen Widget
-          _SectionLabel(label: s.homeWidget),
-          _CardBox(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.widgets_outlined, color: p.primary, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          s.homeWidget,
+              // ── STORAGE, CACHE & DATA CONTROLS ──────────────────────────────
+              const _SectionLabel(label: 'Storage & Data'),
+              _CardBox(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading:
+                          Icon(Icons.folder_outlined, color: p.primary),
+                      title: Text('Downloaded Audio',
                           style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: p.ink,
-                          ),
-                        ),
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink)),
+                      subtitle: Text(
+                        '${reciterService.downloadedCount} files · ${reciterService.downloadedSizeLabel}',
+                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    s.widgetDescription,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: p.inkMuted,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      await appState.syncWidget();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(s.widgetSynced),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.sync_rounded, size: 18),
-                    label: Text(s.syncWidget),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.primary,
-                      side: BorderSide(color: p.primary.withValues(alpha: 0.4)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      trailing: TextButton(
+                        onPressed: reciterService.downloadedCount > 0
+                            ? () => _confirmClearAudio(context)
+                            : null,
+                        child: const Text('Clear Cache'),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          // About
-          _SectionLabel(label: s.about),
-          _CardBox(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Sakinah · v1.4.0',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: p.ink,
+                    Divider(height: 1, color: p.border),
+                    ListTile(
+                      leading: Icon(Icons.restore_rounded, color: p.gold),
+                      title: Text('Data & Privacy Controls',
+                          style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink)),
+                      subtitle: Text(
+                        'Reset local bookmarks, Tasbeeh & lesson progress',
+                        style: TextStyle(fontSize: 12, color: p.inkMuted),
+                      ),
+                      trailing:
+                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+                      onTap: () => _confirmResetData(context),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    s.offlineNote,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: p.inkMuted,
-                      height: 1.5,
+                    Divider(height: 1, color: p.border),
+                    ListTile(
+                      leading:
+                          Icon(Icons.widgets_outlined, color: p.primary),
+                      title: Text(s.homeWidget,
+                          style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink)),
+                      subtitle: Text(s.widgetDescription,
+                          style: TextStyle(fontSize: 12, color: p.inkMuted)),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          await appState.syncWidget();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(s.widgetSynced),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        child: const Text('Sync'),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+
+              const SizedBox(height: 22),
+
+              // ── LEGAL, SUPPORT & ABOUT ──────────────────────────────────────
+              const _SectionLabel(label: 'Legal & Support'),
+              _CardBox(
+                child: Column(
+                  children: [
+                    _LinkTile(
+                      icon: Icons.privacy_tip_outlined,
+                      title: 'Privacy Policy',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => buildPrivacyPolicyPage()),
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.description_outlined,
+                      title: 'Terms & Conditions',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => buildTermsPage()),
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.verified_user_outlined,
+                      title: 'App Permissions',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => buildPermissionsPage()),
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.support_agent_outlined,
+                      title: 'Contact & Support',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => buildContactPage()),
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.info_outline_rounded,
+                      title: 'About Sakinah',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => buildAboutPage()),
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.code_rounded,
+                      title: 'Open-source Licenses',
+                      onTap: () => showLicensePage(
+                        context: context,
+                        applicationName: 'Sakinah',
+                        applicationVersion: '1.5.0',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ── VERSION FOOTER ──────────────────────────────────────────────
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'Sakinah · v1.5.0 (Build 9)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      s.offlineNote,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11.5, color: p.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
       },
     );
   }
@@ -692,6 +806,29 @@ class _CardBox extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const _LinkTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListTile(
+      leading: Icon(icon, color: p.primary, size: 21),
+      title: Text(title, style: TextStyle(fontSize: 14.5, color: p.ink)),
+      trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+      onTap: onTap,
     );
   }
 }
