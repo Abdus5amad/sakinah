@@ -4,7 +4,6 @@ import '../l10n/strings.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
-import '../widgets/geometric_motif.dart';
 import 'prayers_rakah_screen.dart';
 import 'salah_guide_screen.dart';
 
@@ -273,83 +272,70 @@ class _HeroGuideCard extends StatelessWidget {
           border: isDark ? Border.all(color: SakinahColors.darkBorder) : null,
         ),
         clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -34,
-              top: -34,
-              child: GeometricMotif(
-                size: 132,
-                color: SakinahColors.darkGold.withValues(alpha: 0.14),
-                strokeWidth: 1.1,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'STEP-BY-STEP · ANIMATED',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                          color: SakinahColors.darkGold,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 18,
-                        color: ink.withValues(alpha: 0.8),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: ink,
-                          fontSize: 25,
-                        ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    subtitle,
+                  const Text(
+                    'STEP-BY-STEP · ANIMATED',
                     style: TextStyle(
-                      fontSize: 13,
-                      height: 1.5,
-                      color: ink.withValues(alpha: 0.8),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.4,
+                      color: SakinahColors.darkGold,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 5,
-                      backgroundColor: ink.withValues(alpha: 0.18),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        SakinahColors.darkGold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    completedLabel,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: SakinahColors.darkGold.withValues(alpha: 0.95),
-                      fontWeight: FontWeight.w600,
-                    ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: ink.withValues(alpha: 0.8),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: ink,
+                      fontSize: 25,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: ink.withValues(alpha: 0.8),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 5,
+                  backgroundColor: ink.withValues(alpha: 0.18),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    SakinahColors.darkGold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                completedLabel,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: SakinahColors.darkGold.withValues(alpha: 0.95),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
