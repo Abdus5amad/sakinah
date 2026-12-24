@@ -6,7 +6,6 @@ import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
-import '../widgets/geometric_motif.dart';
 import '../widgets/home_prayer_card.dart';
 import 'category_duas_screen.dart';
 import 'dua_detail_screen.dart';
@@ -691,98 +690,85 @@ class _DailyDuaCard extends StatelessWidget {
           border: isDark ? Border.all(color: SakinahColors.darkBorder) : null,
         ),
         clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -36,
-              top: -36,
-              child: GeometricMotif(
-                size: 132,
-                color: accent.withValues(alpha: 0.14),
-                strokeWidth: 1.1,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        strings.duaOfTheDay,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.5,
-                          color: accent,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 18,
-                        color: ink.withValues(alpha: 0.78),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        dua.arabic,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: arabicTextStyle(
-                          fontSize: 22,
-                          color: ink,
-                          height: 1.85,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
                   Text(
-                    dua.translation.of(lang),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    strings.duaOfTheDay,
                     style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: ink.withValues(alpha: 0.8),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.5,
+                      color: accent,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          dua.reference,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: accent.withValues(alpha: 0.92),
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        strings.readDua,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: ink,
-                        ),
-                      ),
-                    ],
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: ink.withValues(alpha: 0.78),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    dua.arabic,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: arabicTextStyle(
+                      fontSize: 22,
+                      color: ink,
+                      height: 1.85,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                dua.translation.of(lang),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: ink.withValues(alpha: 0.8),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      dua.reference,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: accent.withValues(alpha: 0.92),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    strings.readDua,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: ink,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
