@@ -28,6 +28,7 @@ class ReciterService extends ChangeNotifier {
 
   final Set<String> _downloadedKeys = {};
   final Set<String> _downloadingKeys = {};
+  int _downloadedBytes = 0;
 
   ReciterPlayState get playState => _playState;
   Duration get position => _position;
@@ -36,6 +37,15 @@ class ReciterService extends ChangeNotifier {
   String? get activeTitle => _activeTitle;
   String? get activeReciterName => _activeReciterName;
   String? get errorMessage => _errorMessage;
+  int get downloadedCount => _downloadedKeys.length;
+  int get downloadedBytes => _downloadedBytes;
+
+  String get downloadedSizeLabel {
+    if (_downloadedBytes <= 0) return '0 MB';
+    final mb = _downloadedBytes / (1024 * 1024);
+    if (mb < 0.1) return '< 0.1 MB';
+    return '${mb.toStringAsFixed(1)} MB';
+  }
 
   bool get isPlaying => _playState == ReciterPlayState.playing;
   bool get isPaused => _playState == ReciterPlayState.paused;
@@ -117,14 +127,38 @@ class ReciterService extends ChangeNotifier {
     try {
       final dir = await _audioDir();
       final files = dir.listSync();
+      var total = 0;
+      _downloadedKeys.clear();
       for (final f in files) {
         if (f is File && f.path.endsWith('.mp3')) {
           _downloadedKeys.add(f.uri.pathSegments.last);
+          total += await f.length();
         }
       }
+      _downloadedBytes = total;
       notifyListeners();
     } catch (_) {
       // Safe no-op on first launch or unsupported platform.
+    }
+  }
+
+  Future<void> clearAllDownloadedAudio() async {
+    try {
+      await stop();
+      final dir = await _audioDir();
+      if (await dir.exists()) {
+        for (final f in dir.listSync()) {
+          if (f is File) {
+            await f.delete();
+          }
+        }
+      }
+      _downloadedKeys.clear();
+      _downloadedBytes = 0;
+      notifyListeners();
+    } catch (_) {
+      _errorMessage = 'Could not clear downloaded audio.';
+      notifyListeners();
     }
   }
 
@@ -154,6 +188,7 @@ class ReciterService extends ChangeNotifier {
       final file = File('${dir.path}/$key');
       await file.writeAsBytes(response.bodyBytes, flush: true);
       _downloadedKeys.add(key);
+      _downloadedBytes += response.bodyBytes.length;
       _downloadingKeys.remove(key);
       notifyListeners();
       return true;
@@ -175,7 +210,9 @@ class ReciterService extends ChangeNotifier {
       final dir = await _audioDir();
       final file = File('${dir.path}/$key');
       if (await file.exists()) {
+        final len = await file.length();
         await file.delete();
+        _downloadedBytes = (_downloadedBytes - len).clamp(0, 1 << 30);
       }
       _downloadedKeys.remove(key);
       notifyListeners();
