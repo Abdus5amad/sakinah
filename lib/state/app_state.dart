@@ -12,6 +12,7 @@ class AppState extends ChangeNotifier {
   static const _kReciter = 'qari_reciter';
   static const _kMadhhab = 'madhhab';
   static const _kBeginnerMode = 'beginner_mode';
+  static const _kDailyReminder = 'daily_reminder_enabled';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
   static const _kShowTranslation = 'show_translation';
@@ -33,6 +34,7 @@ class AppState extends ChangeNotifier {
   QariReciter _reciter = QariReciter.alafasy;
   Madhhab _madhhab = Madhhab.hanafi;
   bool _beginnerMode = true;
+  bool _dailyReminderEnabled = false;
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
   bool _showTranslation = true;
@@ -51,6 +53,7 @@ class AppState extends ChangeNotifier {
   QariReciter get reciter => _reciter;
   Madhhab get madhhab => _madhhab;
   bool get beginnerMode => _beginnerMode;
+  bool get dailyReminderEnabled => _dailyReminderEnabled;
   double get arabicFontSize => _arabicFontSize;
   bool get showTransliteration => _showTransliteration;
   bool get showTranslation => _showTranslation;
@@ -82,6 +85,7 @@ class AppState extends ChangeNotifier {
       _reciter = QariReciterMeta.fromId(_prefs?.getString(_kReciter));
       _madhhab = MadhhabMeta.fromId(_prefs?.getString(_kMadhhab));
       _beginnerMode = _prefs?.getBool(_kBeginnerMode) ?? true;
+      _dailyReminderEnabled = _prefs?.getBool(_kDailyReminder) ?? false;
 
       final themeName = _prefs?.getString(_kTheme);
       if (themeName == 'dark') {
@@ -145,6 +149,28 @@ class AppState extends ChangeNotifier {
     _beginnerMode = enabled;
     notifyListeners();
     await _prefs?.setBool(_kBeginnerMode, enabled);
+  }
+
+  Future<void> setDailyReminderEnabled(bool enabled) async {
+    _dailyReminderEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_kDailyReminder, enabled);
+  }
+
+  Future<void> resetAllProgress() async {
+    _completedSteps.clear();
+    _bookmarkedSteps.clear();
+    _bookmarks.clear();
+    _tasbeehCount = 0;
+    _tasbeehCycles = 0;
+    _tasbeehTodayTotal = 0;
+    notifyListeners();
+    await _prefs?.remove(_kCompletedSteps);
+    await _prefs?.remove(_kBookmarkedSteps);
+    await _prefs?.remove(_kBookmarks);
+    await _prefs?.setInt(_kTasbeehCount, 0);
+    await _prefs?.setInt(_kTasbeehCycles, 0);
+    await _prefs?.setInt(_kTasbeehToday, 0);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
