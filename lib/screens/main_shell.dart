@@ -3,6 +3,7 @@ import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import 'home_screen.dart';
+import 'learn_screen.dart';
 import 'library_screen.dart';
 import 'settings_screen.dart';
 import 'tasbeeh_screen.dart';
@@ -27,6 +28,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final s = AppStrings(widget.appState.language);
+    final reciterService = widget.appState.reciterService;
 
     final screens = [
       HomeScreen(
@@ -34,14 +36,90 @@ class _MainShellState extends State<MainShell> {
         onOpenSearch: _openLibrarySearch,
       ),
       LibraryScreen(appState: widget.appState),
+      LearnScreen(appState: widget.appState),
       TasbeehScreen(appState: widget.appState),
       SettingsScreen(appState: widget.appState),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: screens,
+      body: Column(
+        children: [
+          Expanded(
+            child: IndexedStack(
+              index: _index,
+              children: screens,
+            ),
+          ),
+          // Persistent mini audio player when navigating between screens
+          ListenableBuilder(
+            listenable: reciterService,
+            builder: (context, _) {
+              if (!reciterService.hasActiveTrack) {
+                return const SizedBox.shrink();
+              }
+              final playing = reciterService.isPlaying;
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: p.primarySoft,
+                  border: Border(top: BorderSide(color: p.border)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.graphic_eq_rounded, size: 18, color: p.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            reciterService.activeTitle ?? 'Recitation',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: p.ink,
+                            ),
+                          ),
+                          Text(
+                            reciterService.activeReciterName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: p.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: playing
+                          ? reciterService.pause
+                          : reciterService.resume,
+                      icon: Icon(
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        color: p.primary,
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: reciterService.stop,
+                      icon: Icon(Icons.close_rounded,
+                          color: p.inkMuted, size: 20),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -58,7 +136,7 @@ class _MainShellState extends State<MainShell> {
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
               final selected = states.contains(WidgetState.selected);
               return TextStyle(
-                fontSize: 11.5,
+                fontSize: 11,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected ? p.primary : p.inkMuted,
               );
@@ -66,7 +144,7 @@ class _MainShellState extends State<MainShell> {
             iconTheme: WidgetStateProperty.resolveWith((states) {
               final selected = states.contains(WidgetState.selected);
               return IconThemeData(
-                size: 22,
+                size: 21,
                 color: selected ? p.primary : p.inkMuted,
               );
             }),
@@ -85,6 +163,11 @@ class _MainShellState extends State<MainShell> {
                 icon: const Icon(Icons.menu_book_outlined),
                 selectedIcon: const Icon(Icons.menu_book_rounded),
                 label: s.navLibrary,
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.mosque_outlined),
+                selectedIcon: Icon(Icons.mosque_rounded),
+                label: 'Namaz',
               ),
               NavigationDestination(
                 icon: const Icon(Icons.radio_button_checked_outlined),
