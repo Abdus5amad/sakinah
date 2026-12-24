@@ -70,9 +70,9 @@ jobs:
 
       - name: Re-sign (v1+v2+v3) & verify release APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.4.0-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.4.0-arm64.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.4.0.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.4.1-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.4.1-arm64.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.4.1.aab
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           KEYSTORE="$HOME/.android/debug.keystore"
@@ -84,7 +84,7 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-          for APK in Sakinah-v1.4.0-arm64.apk Sakinah-v1.4.0-universal.apk; do
+          for APK in Sakinah-v1.4.1-arm64.apk Sakinah-v1.4.1-universal.apk; do
             echo "=== Signing (v1+v2+v3) & Verifying $APK ==="
             "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "${APK}.aligned"
             mv "${APK}.aligned" "$APK"
@@ -106,44 +106,45 @@ jobs:
       - name: Upload ARM64 APK Artifact (Recommended)
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.4.0-arm64-apk
-          path: Sakinah-v1.4.0-arm64.apk
+          name: Sakinah-v1.4.1-arm64-apk
+          path: Sakinah-v1.4.1-arm64.apk
           if-no-files-found: error
 
       - name: Upload Universal APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.4.0-universal-apk
-          path: Sakinah-v1.4.0-universal.apk
+          name: Sakinah-v1.4.1-universal-apk
+          path: Sakinah-v1.4.1-universal.apk
           if-no-files-found: error
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.4.0-aab
-          path: Sakinah-v1.4.0.aab
+          name: Sakinah-v1.4.1-aab
+          path: Sakinah-v1.4.1.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
-          name: Sakinah v1.4.0 (106+ Duas · Funeral Duas · Full EN/UR/HI)
+          tag_name: v1.4.1
+          name: Sakinah v1.4.1 (Polished Home · Prayer Times · Daily Dhikr)
           body: |
-            ## Sakinah v1.4.0
+            ## Sakinah v1.4.1
 
-            ### What's New
-            - **106+ Verified Authentic Duas (15 Categories):** Added a dedicated **Illness & Funeral (`funeral`)** section with separate authentic **Janazah duas for Man, Woman, Boy, Girl, General believers, Condolence (Ta'ziyah), Graveyard, Burial, Loss/Inna Lillahi, Shifa, 7× Healing, and Pain** — every one with Arabic, transliteration, English, Roman Urdu, Urdu (`اردو`), Hindi (`हिन्दी`), and Hadith/Quran references.
-            - **Complete Multilingual Salah, Wudu & Ghusl:** Translated **all 17 Salah steps, 8 Wudu steps, 5 Ghusl steps**, ruling labels (`Fard / فرض / फ़र्ज़`, `Wajib`, `Sunnah`, `Recommended`), buttons, and navigation into **English, Urdu (RTL), and Hindi**!
-            - **Polished RTL & Typography:** Improved line spacing for Urdu/Arabic readability across all learning screens.
-            - **Preserved Everything:** Qari Reciter preview & switcher, inline Dua Play/Pause buttons, real offline downloads, Tasbeeh (`33/99/100/∞`), Parchment & Emerald Night themes, and Android home screen widget.
+            ### Home Screen Improvements
+            - Removed the small circular/square logo badge from the top-right of the Home screen while keeping the greeting and Night Mode toggle.
+            - Added an **offline Prayer Times card** displaying all 5 daily prayers (Fajr, Dhuhr, Asr, Maghrib, Isha) with live next-prayer countdown in **English, Urdu, and Hindi**.
+            - Added a **Daily Dhikr card** with Arabic, localized translation, and live Qari audio playback.
+            - Added a **Continue Learning card** showing real **Salah** and **Wudu** progress with direct shortcuts.
+            - Tightened spacing, typography, and card alignment while preserving the Parchment & Emerald Night design.
 
             ### Downloads
-            - **`Sakinah-v1.4.0-arm64.apk`** — Direct Android installer (recommended)
-            - **`Sakinah-v1.4.0-universal.apk`** — Universal APK for older 32-bit phones
-            - **`Sakinah-v1.4.0.aab`** — Google Play Store App Bundle
+            - **`Sakinah-v1.4.1-arm64.apk`** — Direct Android installer (recommended)
+            - **`Sakinah-v1.4.1-universal.apk`** — Universal APK for older 32-bit phones
+            - **`Sakinah-v1.4.1.aab`** — Google Play Store App Bundle
           files: |
-            Sakinah-v1.4.0-arm64.apk
-            Sakinah-v1.4.0-universal.apk
-            Sakinah-v1.4.0.aab
+            Sakinah-v1.4.1-arm64.apk
+            Sakinah-v1.4.1-universal.apk
+            Sakinah-v1.4.1.aab
           make_latest: true
