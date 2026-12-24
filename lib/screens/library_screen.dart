@@ -54,8 +54,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reciterService = widget.appState.reciterService;
+
     return ListenableBuilder(
-      listenable: widget.appState,
+      listenable: Listenable.merge([widget.appState, reciterService]),
       builder: (context, _) {
         final p = context.palette;
         final lang = widget.appState.language;
@@ -187,10 +189,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     itemBuilder: (context, index) {
                       final dua = duas[index];
                       final bookmarked = widget.appState.isBookmarked(dua.id);
+                      final hasAudio = dua.hasHumanRecitation;
+                      final isCurrent = hasAudio &&
+                          reciterService.isCurrentTrack(
+                            dua.quranSurah!,
+                            dua.quranAyah!,
+                            widget.appState.reciter,
+                          );
+                      final playing = isCurrent && reciterService.isPlaying;
+                      final loading = isCurrent && reciterService.isLoading;
+
                       return _DuaListCard(
                         dua: dua,
                         lang: lang,
                         bookmarked: bookmarked,
+                        hasAudio: hasAudio,
+                        playing: playing,
+                        loading: loading,
+                        onPlay: hasAudio
+                            ? () => reciterService.togglePlay(
+                                  surah: dua.quranSurah!,
+                                  ayah: dua.quranAyah!,
+                                  reciter: widget.appState.reciter,
+                                  title: dua.title.of(lang),
+                                )
+                            : null,
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -324,6 +347,10 @@ class _DuaListCard extends StatelessWidget {
   final DuaItem dua;
   final AppLanguage lang;
   final bool bookmarked;
+  final bool hasAudio;
+  final bool playing;
+  final bool loading;
+  final VoidCallback? onPlay;
   final VoidCallback onTap;
   final VoidCallback onBookmark;
 
@@ -331,6 +358,10 @@ class _DuaListCard extends StatelessWidget {
     required this.dua,
     required this.lang,
     required this.bookmarked,
+    required this.hasAudio,
+    required this.playing,
+    required this.loading,
+    required this.onPlay,
     required this.onTap,
     required this.onBookmark,
   });
@@ -343,11 +374,11 @@ class _DuaListCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+        padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
         decoration: BoxDecoration(
           color: p.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: p.border),
+          border: Border.all(color: playing ? p.primary : p.border),
         ),
         child: Row(
           children: [
@@ -391,6 +422,27 @@ class _DuaListCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (hasAudio)
+              IconButton(
+                onPressed: onPlay,
+                tooltip: playing ? 'Pause' : 'Play',
+                icon: loading
+                    ? SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.primary,
+                        ),
+                      )
+                    : Icon(
+                        playing
+                            ? Icons.pause_circle_filled_rounded
+                            : Icons.play_circle_outline_rounded,
+                        color: p.primary,
+                        size: 26,
+                      ),
+              ),
             IconButton(
               onPressed: onBookmark,
               icon: Icon(
