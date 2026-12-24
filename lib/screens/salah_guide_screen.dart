@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/salah_translations.dart';
+import '../l10n/strings.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
@@ -46,7 +48,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       listenable: widget.appState,
       builder: (context, _) {
         final p = context.palette;
+        final lang = widget.appState.language;
+        final s = AppStrings(lang);
         final step = widget.steps[_currentIndex];
+        final copy = localizedGuideStep(step, lang);
         final isCompleted = widget.appState.isStepCompleted(step.id);
         final isBookmarked = widget.appState.isStepBookmarked(step.id);
         final progress = (_currentIndex + 1) / widget.steps.length;
@@ -91,7 +96,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                     Row(
                       children: [
                         Text(
-                          'Step ${step.stepNumber} of ${widget.steps.length}',
+                          s.stepProgress(step.stepNumber, widget.steps.length),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -111,7 +116,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            step.ruling.label,
+                            localizedRulingLabel(step.ruling, lang),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
@@ -145,7 +150,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
                     children: [
                       Text(
-                        step.title,
+                        copy.title,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 14),
@@ -164,17 +169,17 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                           border: Border.all(color: p.border),
                         ),
                         child: Text(
-                          step.explanation,
+                          copy.explanation,
                           style: TextStyle(
                             fontSize: 14.5,
-                            height: 1.6,
+                            height: 1.65,
                             color: p.ink,
                           ),
                         ),
                       ),
 
                       if (widget.appState.beginnerMode &&
-                          step.beginnerTip != null) ...[
+                          copy.beginnerTip != null) ...[
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -190,10 +195,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                               const SizedBox(width: 9),
                               Expanded(
                                 child: Text(
-                                  step.beginnerTip!,
+                                  copy.beginnerTip!,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    height: 1.45,
+                                    height: 1.5,
                                     color: p.primary,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -309,7 +314,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         ),
                       ],
 
-                      if (step.translation != null) ...[
+                      if (copy.translation != null) ...[
                         const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.all(15),
@@ -319,10 +324,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             border: Border.all(color: p.border),
                           ),
                           child: Text(
-                            step.translation!,
+                            copy.translation!,
                             style: TextStyle(
-                              fontSize: 14,
-                              height: 1.55,
+                              fontSize: 14.5,
+                              height: 1.65,
                               color: p.ink,
                             ),
                           ),
@@ -348,7 +353,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             ? () => _goTo(_currentIndex - 1)
                             : null,
                         icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                        label: const Text('Previous'),
+                        label: Text(s.previous),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -378,8 +383,8 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         ),
                         label: Text(
                           _currentIndex < widget.steps.length - 1
-                              ? 'Next'
-                              : 'Finish',
+                              ? s.next
+                              : s.finish,
                         ),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
