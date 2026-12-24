@@ -18,19 +18,22 @@ class CategoryDuasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final lang = appState.language;
-    final s = AppStrings(lang);
-    final duas = kAllDuas.where((d) => d.categoryId == category.id).toList();
+    final reciterService = appState.reciterService;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(category.name.of(lang)),
-      ),
-      body: ListenableBuilder(
-        listenable: appState,
-        builder: (context, _) {
-          return ListView(
+    return ListenableBuilder(
+      listenable: Listenable.merge([appState, reciterService]),
+      builder: (context, _) {
+        final p = context.palette;
+        final lang = appState.language;
+        final s = AppStrings(lang);
+        final duas =
+            kAllDuas.where((d) => d.categoryId == category.id).toList();
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(category.name.of(lang)),
+          ),
+          body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
             children: [
               Text(
@@ -55,6 +58,15 @@ class CategoryDuasScreen extends StatelessWidget {
                 final idx = entry.key;
                 final dua = entry.value;
                 final saved = appState.isBookmarked(dua.id);
+                final hasAudio = dua.hasHumanRecitation;
+                final isCurrent = hasAudio &&
+                    reciterService.isCurrentTrack(
+                      dua.quranSurah!,
+                      dua.quranAyah!,
+                      appState.reciter,
+                    );
+                final playing = isCurrent && reciterService.isPlaying;
+                final loading = isCurrent && reciterService.isLoading;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -75,7 +87,9 @@ class CategoryDuasScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: p.surface,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: p.border),
+                        border: Border.all(
+                          color: playing ? p.primary : p.border,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,14 +185,79 @@ class CategoryDuasScreen extends StatelessWidget {
                               height: 1.5,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            dua.reference,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: p.gold,
-                              fontWeight: FontWeight.w500,
-                            ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  dua.reference,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: p.gold,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              if (hasAudio)
+                                Material(
+                                  color: playing ? p.primary : p.primarySoft,
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(18),
+                                    onTap: () => reciterService.togglePlay(
+                                      surah: dua.quranSurah!,
+                                      ayah: dua.quranAyah!,
+                                      reciter: appState.reciter,
+                                      title: dua.title.of(lang),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 5,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (loading)
+                                            SizedBox(
+                                              width: 13,
+                                              height: 13,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 1.8,
+                                                color: p.primary,
+                                              ),
+                                            )
+                                          else
+                                            Icon(
+                                              playing
+                                                  ? Icons.pause_rounded
+                                                  : Icons.play_arrow_rounded,
+                                              size: 16,
+                                              color: playing
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .onPrimary
+                                                  : p.primary,
+                                            ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            playing ? 'Pause' : 'Play',
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: playing
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .onPrimary
+                                                  : p.primary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -187,9 +266,9 @@ class CategoryDuasScreen extends StatelessWidget {
                 );
               }),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
