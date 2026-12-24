@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
+import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 
@@ -80,6 +81,200 @@ class SettingsScreen extends StatelessWidget {
 
   void _showReciterPicker(BuildContext context) {
     final p = context.palette;
+    final reciterService = appState.reciterService;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return ListenableBuilder(
+          listenable: Listenable.merge([appState, reciterService]),
+          builder: (context, _) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: p.border,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Qari Reciter',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tap play to preview voice (Surah Al-Fatihah 1:1) · Tap name to select',
+                      style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                    ),
+                    const SizedBox(height: 14),
+                    ...QariReciter.values.map((r) {
+                      final selected = appState.reciter == r;
+                      final isPreviewing =
+                          reciterService.isCurrentTrack(1, 1, r);
+                      final playing =
+                          isPreviewing && reciterService.isPlaying;
+                      final loading =
+                          isPreviewing && reciterService.isLoading;
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Material(
+                          color: selected ? p.primarySoft : p.surfaceMuted,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              reciterService.stop();
+                              appState.setReciter(r);
+                              Navigator.of(ctx).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Reciter set to ${r.displayName}'),
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: selected ? p.primary : p.border,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  // Preview Voice button
+                                  Material(
+                                    color: playing ? p.primary : p.surface,
+                                    shape: CircleBorder(
+                                      side: BorderSide(
+                                        color:
+                                            playing ? p.primary : p.border,
+                                      ),
+                                    ),
+                                    child: InkWell(
+                                      customBorder: const CircleBorder(),
+                                      onTap: () => reciterService.togglePlay(
+                                        surah: 1,
+                                        ayah: 1,
+                                        reciter: r,
+                                        title: 'Preview · ${r.shortName}',
+                                      ),
+                                      child: SizedBox(
+                                        width: 38,
+                                        height: 38,
+                                        child: loading
+                                            ? Padding(
+                                                padding:
+                                                    const EdgeInsets.all(10),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: p.primary,
+                                                ),
+                                              )
+                                            : Icon(
+                                                playing
+                                                    ? Icons.pause_rounded
+                                                    : Icons.play_arrow_rounded,
+                                                size: 21,
+                                                color: playing
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .onPrimary
+                                                    : p.primary,
+                                              ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          r.displayName,
+                                          style: TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: selected
+                                                ? FontWeight.w700
+                                                : FontWeight.w600,
+                                            color:
+                                                selected ? p.primary : p.ink,
+                                          ),
+                                        ),
+                                        Text(
+                                          playing
+                                              ? 'Playing preview…'
+                                              : 'Tap play to preview voice',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            color: playing
+                                                ? p.primary
+                                                : p.inkMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    selected
+                                        ? Icons.check_circle_rounded
+                                        : Icons.radio_button_unchecked_rounded,
+                                    color: selected ? p.primary : p.inkMuted,
+                                    size: 22,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                    if (reciterService.errorMessage != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        reciterService.errorMessage!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFB33A3A),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showMadhhabPicker(BuildContext context) {
+    final p = context.palette;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: p.surface,
@@ -106,28 +301,20 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Qari Reciter',
+                  'Madhhab (School of Thought)',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Real human recitations for Quranic duas (EveryAyah.com)',
-                  style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                ),
                 const SizedBox(height: 12),
-                ...QariReciter.values.map((r) {
-                  final selected = appState.reciter == r;
+                ...Madhhab.values.map((m) {
+                  final selected = appState.madhhab == m;
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                     leading: Icon(
-                      Icons.graphic_eq_rounded,
+                      Icons.balance_rounded,
                       color: selected ? p.primary : p.inkMuted,
                     ),
                     title: Text(
-                      r.displayName,
+                      m.displayName,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight:
@@ -139,7 +326,7 @@ class SettingsScreen extends StatelessWidget {
                         ? Icon(Icons.check_circle_rounded, color: p.primary)
                         : null,
                     onTap: () {
-                      appState.setReciter(r);
+                      appState.setMadhhab(m);
                       Navigator.of(ctx).pop();
                     },
                   );
@@ -212,11 +399,37 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               subtitle: Text(
-                'Human Qari audio for Quranic duas',
+                'Tap to preview voices & switch Qari',
                 style: TextStyle(fontSize: 12.5, color: p.inkMuted),
               ),
               trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
               onTap: () => _showReciterPicker(context),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Madhhab section
+          const _SectionLabel(label: 'Namaz Madhhab'),
+          _CardBox(
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: Icon(Icons.balance_rounded, color: p.primary),
+              title: Text(
+                appState.madhhab.displayName,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
+              ),
+              subtitle: Text(
+                'Shown inside Step-by-Step Namaz & Wudu notes',
+                style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+              ),
+              trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+              onTap: () => _showMadhhabPicker(context),
             ),
           ),
 
@@ -293,6 +506,7 @@ class SettingsScreen extends StatelessWidget {
                         max: 38,
                         divisions: 18,
                         onChanged: appState.setArabicFontSize,
+                        onChangeEnd: appState.persistArabicFontSize,
                       ),
                       Center(
                         child: Text(
@@ -322,6 +536,15 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: appState.setShowTranslation,
                   title: Text(
                     s.showTranslation,
+                    style: TextStyle(fontSize: 14.5, color: p.ink),
+                  ),
+                ),
+                Divider(height: 1, color: p.border),
+                SwitchListTile(
+                  value: appState.beginnerMode,
+                  onChanged: appState.setBeginnerMode,
+                  title: Text(
+                    'Beginner Namaz tips',
                     style: TextStyle(fontSize: 14.5, color: p.ink),
                   ),
                 ),
@@ -402,7 +625,7 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sakinah · v1.0.0',
+                    'Sakinah · v1.3.1',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
