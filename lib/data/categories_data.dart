@@ -258,4 +258,22 @@ const List<DuaCategory> kDuaCategories = [
       ar: 'أدعية الشكر والعطاس ودخول السوق',
     ),
   ),
+  DuaCategory(
+    id: 'funeral',
+    icon: Icons.spa_rounded,
+    name: LocalizedText(
+      en: 'Illness & Funeral',
+      romanUrdu: 'Bimari aur Janazah',
+      ur: 'بیماری اور جنازہ',
+      hi: 'बीमारी और जनाज़ा',
+      ar: 'المرض والجنائز',
+    ),
+    description: LocalizedText(
+      en: 'Shifa prayers, Janazah for man/woman/child, condolence, and graves',
+      romanUrdu: 'Shifa, mard/aurat/bache ki janazah dua, ta\'ziyat aur qabristan',
+      ur: 'شفا، مرد و عورت و بچے کی نمازِ جنازہ، تعزیت اور قبرستان کی دعائیں',
+      hi: 'शिफ़ा, मर्द/औरत/बच्चे की जनाज़ा दुआ, ताज़ियत और क़ब्रिस्तान की दुआएँ',
+      ar: 'أدعية الشفاء والجنازة للميت والميتة والتعزية وزيارة القبور',
+    ),
+  ),
 ];
