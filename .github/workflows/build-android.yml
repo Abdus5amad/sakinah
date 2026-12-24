@@ -70,9 +70,9 @@ jobs:
 
       - name: Re-sign (v1+v2+v3) & verify release APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.3.0-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.3.0-arm64.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.3.0.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakinah-v1.3.1-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakinah-v1.3.1-arm64.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakinah-v1.3.1.aab
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           KEYSTORE="$HOME/.android/debug.keystore"
@@ -84,7 +84,7 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-          for APK in Sakinah-v1.3.0-arm64.apk Sakinah-v1.3.0-universal.apk; do
+          for APK in Sakinah-v1.3.1-arm64.apk Sakinah-v1.3.1-universal.apk; do
             echo "=== Signing (v1+v2+v3) & Verifying $APK ==="
             "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "${APK}.aligned"
             mv "${APK}.aligned" "$APK"
@@ -106,44 +106,45 @@ jobs:
       - name: Upload ARM64 APK Artifact (Recommended)
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.3.0-arm64-apk
-          path: Sakinah-v1.3.0-arm64.apk
+          name: Sakinah-v1.3.1-arm64-apk
+          path: Sakinah-v1.3.1-arm64.apk
           if-no-files-found: error
 
       - name: Upload Universal APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.3.0-universal-apk
-          path: Sakinah-v1.3.0-universal.apk
+          name: Sakinah-v1.3.1-universal-apk
+          path: Sakinah-v1.3.1-universal.apk
           if-no-files-found: error
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakinah-v1.3.0-aab
-          path: Sakinah-v1.3.0.aab
+          name: Sakinah-v1.3.1-aab
+          path: Sakinah-v1.3.1.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0
-          name: Sakinah v1.3.0 (Learn Namaz + Offline Qari Audio)
+          tag_name: v1.3.1
+          name: Sakinah v1.3.1 (Qari Voice Preview · Inline Audio · Settings Fixes)
           body: |
-            ## Sakinah v1.3.0
+            ## Sakinah v1.3.1
 
-            ### Major Upgrades
-            - **Upgraded Dua Audio Recitation:** Single global `ReciterService` persists playback across screens with a sleek mini-player bar, full controls (**Play / Pause / Resume / Stop / Replay / Seek / Time / Duration**), **Reciter Switcher**, and **real offline MP3 download & cache** (`path_provider` + `http`).
-            - **Complete Learn Namaz – Step by Step:** 17-stage authentic Salah guide (Niyyah to Salam) with **smooth animated 2D posture illustrations** (with Play/Pause animation button), obligation badges (`Fard`, `Wajib`, `Sunnah`, `Recommended`), Madhhab notes (**Hanafi, Shafi'i, Maliki, Hanbali**), beginner tips, bookmarks, and lesson completion tracking.
-            - **5 Daily Prayers & Rak'ahs:** Complete breakdown for Fajr, Dhuhr, Asr, Maghrib, and Isha.
-            - **Learn Wudu & Learn Ghusl:** Step-by-step purification guides with progress tracking.
+            ### Real Root-Cause Fixes
+            - **Qari Reciter Picker Upgraded:** Added live **Play / Pause voice preview** (Surah Al-Fatihah 1:1) for every Qari right inside the picker, stops previous track cleanly on change, and saves with confirmation SnackBar.
+            - **Inline Dua Play/Pause Audio:** Added working **Play / Pause buttons** directly on Quranic Dua cards in both **Category** and **Library** screens (plus full offline download & player in Dua Reader).
+            - **Settings Audited & Fixed:** Smooth Arabic font slider (`onChangeEnd` persistence prevents drag jank), added **Madhhab selector** and **Beginner Namaz tips toggle** in Settings, and fixed the hardcoded version label (`v1.0.0` → `v1.3.1`).
+            - **CategoryDuasScreen Reactivity:** Moved `ListenableBuilder` to wrap the entire screen so language & theme updates propagate everywhere.
+            - **Verified:** All 17 Salah steps, animations, Tasbeeh (`33/99/100/∞`), daily totals, and offline audio downloads preserved.
 
             ### Downloads
-            - **`Sakinah-v1.3.0-arm64.apk`** — Direct Android installer (recommended)
-            - **`Sakinah-v1.3.0-universal.apk`** — Universal APK for older 32-bit phones
-            - **`Sakinah-v1.3.0.aab`** — Google Play Store App Bundle
+            - **`Sakinah-v1.3.1-arm64.apk`** — Direct Android installer (recommended)
+            - **`Sakinah-v1.3.1-universal.apk`** — Universal APK for older 32-bit phones
+            - **`Sakinah-v1.3.1.aab`** — Google Play Store App Bundle
           files: |
-            Sakinah-v1.3.0-arm64.apk
-            Sakinah-v1.3.0-universal.apk
-            Sakinah-v1.3.0.aab
+            Sakinah-v1.3.1-arm64.apk
+            Sakinah-v1.3.1-universal.apk
+            Sakinah-v1.3.1.aab
           make_latest: true
