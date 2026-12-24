@@ -1,0 +1,446 @@
+import 'package:flutter/material.dart';
+import '../data/salah_data.dart';
+import '../models/salah.dart';
+import '../state/app_state.dart';
+import '../theme/sakinah_theme.dart';
+import '../widgets/geometric_motif.dart';
+import 'prayers_rakah_screen.dart';
+import 'salah_guide_screen.dart';
+
+class LearnScreen extends StatelessWidget {
+  final AppState appState;
+
+  const LearnScreen({super.key, required this.appState});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final p = context.palette;
+        final salahDone = appState.completedCountFor(kSalahSteps);
+        final wuduDone = appState.completedCountFor(kWuduSteps);
+        final ghuslDone = appState.completedCountFor(kGhuslSteps);
+        final totalDone = salahDone + wuduDone + ghuslDone;
+        final totalAll =
+            kSalahSteps.length + kWuduSteps.length + kGhuslSteps.length;
+
+        return SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'LEARN NAMAZ',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.4,
+                            color: p.gold,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Step by Step',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.primarySoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      '$totalDone / $totalAll',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: p.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // Madhhab selector strip
+              Text(
+                'MADHHAB PREFERENCE',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: p.inkMuted,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 38,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: Madhhab.values.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final m = Madhhab.values[index];
+                    final active = appState.madhhab == m;
+                    return Material(
+                      color: active ? p.primary : p.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => appState.setMadhhab(m),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: active ? p.primary : p.border,
+                            ),
+                          ),
+                          child: Text(
+                            m.displayName,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: active
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : p.inkMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              // Main Hero Card: Complete Salah Guide
+              _HeroGuideCard(
+                title: 'Complete Salah Guide',
+                subtitle:
+                    'All 17 stages from Niyyah to Salam with animated posture guides, authentic Arabic & ${appState.madhhab.displayName} notes.',
+                completed: salahDone,
+                total: kSalahSteps.length,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: 'Learn Namaz',
+                        steps: kSalahSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 14),
+
+              // 5 Daily Prayers & Rak'ahs
+              _GuideTile(
+                icon: Icons.schedule_rounded,
+                title: '5 Daily Prayers & Rak\'ahs',
+                subtitle:
+                    'Fajr, Dhuhr, Asr, Maghrib, and Isha — Fard, Sunnah & Witr breakdowns.',
+                badge: '5 Prayers',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PrayersRakahScreen(appState: appState),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Wudu Guide
+              _GuideTile(
+                icon: Icons.water_drop_outlined,
+                title: 'Learn Wudu (Ablution)',
+                subtitle:
+                    'Step-by-step purification before Salah with Fard & Sunnah labels.',
+                badge: '$wuduDone / ${kWuduSteps.length}',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: 'Learn Wudu',
+                        steps: kWuduSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Ghusl Guide
+              _GuideTile(
+                icon: Icons.clean_hands_outlined,
+                title: 'Learn Ghusl (Ritual Bath)',
+                subtitle:
+                    'Complete authentic method distinguishing Fard & Sunnah acts.',
+                badge: '$ghuslDone / ${kGhuslSteps.length}',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: 'Learn Ghusl',
+                        steps: kGhuslSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 18),
+
+              // Beginner mode switch
+              Container(
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: p.border),
+                ),
+                child: SwitchListTile(
+                  value: appState.beginnerMode,
+                  onChanged: appState.setBeginnerMode,
+                  title: Text(
+                    'Beginner-friendly tips',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Shows extra posture reminders and step hints.',
+                    style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeroGuideCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final int completed;
+  final int total;
+  final VoidCallback onTap;
+
+  const _HeroGuideCard({
+    required this.title,
+    required this.subtitle,
+    required this.completed,
+    required this.total,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? SakinahColors.darkSurface : SakinahColors.lightPrimary;
+    final ink = isDark ? SakinahColors.darkInk : SakinahColors.lightSurface;
+    final progress = total > 0 ? completed / total : 0.0;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(20),
+          border: isDark ? Border.all(color: SakinahColors.darkBorder) : null,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -34,
+              top: -34,
+              child: GeometricMotif(
+                size: 132,
+                color: SakinahColors.darkGold.withValues(alpha: 0.14),
+                strokeWidth: 1.1,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Text(
+                        'STEP-BY-STEP · ANIMATED',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: SakinahColors.darkGold,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: ink.withValues(alpha: 0.8),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: ink,
+                          fontSize: 25,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: ink.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: ink.withValues(alpha: 0.18),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        SakinahColors.darkGold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '$completed of $total steps completed',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: SakinahColors.darkGold.withValues(alpha: 0.95),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String badge;
+  final VoidCallback onTap;
+
+  const _GuideTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: p.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: p.primarySoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: p.primary, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: p.inkMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  badge,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: p.gold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Icon(Icons.chevron_right_rounded, color: p.inkMuted, size: 20),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
