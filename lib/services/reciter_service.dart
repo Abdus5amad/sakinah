@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import '../models/dua.dart';
 
 enum ReciterPlayState { idle, loading, playing, paused, error }
 
-/// Streams authentic human Qari recitations from EveryAyah.com.
-/// Zero AI/synthetic TTS voice is used.
+/// Global audio service streaming authentic human Qari recitations
+/// from EveryAyah.com with real offline caching/downloading.
+///
+/// Only one recitation plays at a time and playback persists across screens.
 class ReciterService extends ChangeNotifier {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<PlayerState>? _stateSub;
@@ -16,15 +21,30 @@ class ReciterService extends ChangeNotifier {
   ReciterPlayState _playState = ReciterPlayState.idle;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
-  String? _currentUrl;
+  String? _activeUrl;
+  String? _activeTitle;
+  String? _activeReciterName;
   String? _errorMessage;
+
+  final Set<String> _downloadedKeys = {};
+  final Set<String> _downloadingKeys = {};
 
   ReciterPlayState get playState => _playState;
   Duration get position => _position;
   Duration get duration => _duration;
+  String? get activeUrl => _activeUrl;
+  String? get activeTitle => _activeTitle;
+  String? get activeReciterName => _activeReciterName;
   String? get errorMessage => _errorMessage;
+
   bool get isPlaying => _playState == ReciterPlayState.playing;
+  bool get isPaused => _playState == ReciterPlayState.paused;
   bool get isLoading => _playState == ReciterPlayState.loading;
+  bool get hasActiveTrack =>
+      _activeUrl != null &&
+      (_playState == ReciterPlayState.playing ||
+          _playState == ReciterPlayState.paused ||
+          _playState == ReciterPlayState.loading);
 
   double get progress {
     if (_duration.inMilliseconds <= 0) return 0.0;
@@ -56,23 +76,148 @@ class ReciterService extends ChangeNotifier {
       _duration = dur;
       notifyListeners();
     });
+
+    _scanDownloadedFiles();
   }
 
-  Future<void> togglePlay(DuaItem dua, QariReciter reciter) async {
-    final url = dua.audioUrlFor(reciter);
-    if (url == null) return;
+  String _cacheKey(int surah, int ayah, QariReciter reciter) {
+    final s = surah.toString().padLeft(3, '0');
+    final a = ayah.toString().padLeft(3, '0');
+    return '${reciter.id}_$s$a.mp3';
+  }
 
-    if (_playState == ReciterPlayState.playing && _currentUrl == url) {
+  String urlFor(int surah, int ayah, QariReciter reciter) {
+    final s = surah.toString().padLeft(3, '0');
+    final a = ayah.toString().padLeft(3, '0');
+    return 'https://everyayah.com/data/${reciter.everyAyahFolder}/$s$a.mp3';
+  }
+
+  bool isDownloaded(int surah, int ayah, QariReciter reciter) {
+    return _downloadedKeys.contains(_cacheKey(surah, ayah, reciter));
+  }
+
+  bool isDownloading(int surah, int ayah, QariReciter reciter) {
+    return _downloadingKeys.contains(_cacheKey(surah, ayah, reciter));
+  }
+
+  bool isCurrentTrack(int surah, int ayah, QariReciter reciter) {
+    return _activeUrl == urlFor(surah, ayah, reciter);
+  }
+
+  Future<Directory> _audioDir() async {
+    final root = await getApplicationDocumentsDirectory();
+    final dir = Directory('${root.path}/recitations');
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    return dir;
+  }
+
+  Future<void> _scanDownloadedFiles() async {
+    try {
+      final dir = await _audioDir();
+      final files = dir.listSync();
+      for (final f in files) {
+        if (f is File && f.path.endsWith('.mp3')) {
+          _downloadedKeys.add(f.uri.pathSegments.last);
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Safe no-op on first launch or unsupported platform.
+    }
+  }
+
+  Future<bool> downloadAudio({
+    required int surah,
+    required int ayah,
+    required QariReciter reciter,
+  }) async {
+    final key = _cacheKey(surah, ayah, reciter);
+    if (_downloadedKeys.contains(key) || _downloadingKeys.contains(key)) {
+      return true;
+    }
+
+    _downloadingKeys.add(key);
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final url = urlFor(surah, ayah, reciter);
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw Exception('HTTP ${response.statusCode}');
+      }
+      final dir = await _audioDir();
+      final file = File('${dir.path}/$key');
+      await file.writeAsBytes(response.bodyBytes, flush: true);
+      _downloadedKeys.add(key);
+      _downloadingKeys.remove(key);
+      notifyListeners();
+      return true;
+    } catch (_) {
+      _downloadingKeys.remove(key);
+      _errorMessage = 'Download failed. Check your connection and try again.';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> deleteDownloaded({
+    required int surah,
+    required int ayah,
+    required QariReciter reciter,
+  }) async {
+    final key = _cacheKey(surah, ayah, reciter);
+    try {
+      final dir = await _audioDir();
+      final file = File('${dir.path}/$key');
+      if (await file.exists()) {
+        await file.delete();
+      }
+      _downloadedKeys.remove(key);
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> togglePlay({
+    required int surah,
+    required int ayah,
+    required QariReciter reciter,
+    required String title,
+  }) async {
+    final url = urlFor(surah, ayah, reciter);
+    if (_activeUrl == url && _playState == ReciterPlayState.playing) {
       await _player.pause();
       return;
     }
-    if (_playState == ReciterPlayState.paused && _currentUrl == url) {
+    if (_activeUrl == url && _playState == ReciterPlayState.paused) {
       await _player.resume();
       return;
     }
+    await playFromStart(
+      surah: surah,
+      ayah: ayah,
+      reciter: reciter,
+      title: title,
+    );
+  }
+
+  Future<void> playFromStart({
+    required int surah,
+    required int ayah,
+    required QariReciter reciter,
+    required String title,
+  }) async {
+    final url = urlFor(surah, ayah, reciter);
+    final key = _cacheKey(surah, ayah, reciter);
 
     _errorMessage = null;
-    _currentUrl = url;
+    _activeUrl = url;
+    _activeTitle = title;
+    _activeReciterName = reciter.displayName;
     _playState = ReciterPlayState.loading;
     _position = Duration.zero;
     _duration = Duration.zero;
@@ -80,19 +225,51 @@ class ReciterService extends ChangeNotifier {
 
     try {
       await _player.stop();
+      if (_downloadedKeys.contains(key)) {
+        final dir = await _audioDir();
+        final file = File('${dir.path}/$key');
+        if (await file.exists()) {
+          await _player.play(DeviceFileSource(file.path));
+          return;
+        }
+      }
       await _player.play(UrlSource(url));
-    } catch (e) {
+    } catch (_) {
       _playState = ReciterPlayState.error;
       _errorMessage =
-          'Could not stream recitation. Check your internet connection and try again.';
+          'Unable to play recitation. Check internet or download it for offline listening.';
       notifyListeners();
     }
   }
 
+  Future<void> pause() async {
+    if (_playState == ReciterPlayState.playing) {
+      await _player.pause();
+    }
+  }
+
+  Future<void> resume() async {
+    if (_playState == ReciterPlayState.paused) {
+      await _player.resume();
+    }
+  }
+
+  Future<void> seekTo(Duration position) async {
+    await _player.seek(position);
+  }
+
+  Future<void> replay() async {
+    if (_activeUrl == null) return;
+    await _player.seek(Duration.zero);
+    await _player.resume();
+  }
+
   Future<void> stop() async {
-    _currentUrl = null;
     _position = Duration.zero;
     _playState = ReciterPlayState.idle;
+    _activeUrl = null;
+    _activeTitle = null;
+    _activeReciterName = null;
     notifyListeners();
     await _player.stop();
   }
