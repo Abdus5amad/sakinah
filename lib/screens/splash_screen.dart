@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
-import '../widgets/geometric_motif.dart';
 import 'main_shell.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -33,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 550),
+      duration: const Duration(milliseconds: 520),
     );
     _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _controller.forward();
@@ -46,14 +45,14 @@ class _SplashScreenState extends State<SplashScreen>
             const Duration(seconds: 2),
             onTimeout: () {},
           ),
-      Future<void>.delayed(const Duration(milliseconds: 950)),
+      Future<void>.delayed(const Duration(milliseconds: 900)),
     ]);
     if (!mounted || _navigated) return;
     _navigated = true;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 300),
+        transitionDuration: const Duration(milliseconds: 280),
         pageBuilder: (_, __, ___) => MainShell(appState: widget.appState),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -80,22 +79,16 @@ class _SplashScreenState extends State<SplashScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GeometricMotif(
-                  size: 86,
-                  color: SakinahColors.darkGold,
-                  strokeWidth: 1.5,
-                ),
-                SizedBox(height: 22),
                 Text(
                   'سَكِينَة',
                   style: TextStyle(
-                    fontSize: 38,
+                    fontSize: 44,
                     color: SakinahColors.darkGold,
                     fontWeight: FontWeight.w600,
-                    height: 1.25,
+                    height: 1.3,
                   ),
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: 6),
                 Text(
                   'Sakinah',
                   style: TextStyle(
@@ -105,7 +98,13 @@ class _SplashScreenState extends State<SplashScreen>
                     letterSpacing: 1.6,
                   ),
                 ),
-                SizedBox(height: 8),
+                SizedBox(height: 14),
+                SizedBox(
+                  width: 44,
+                  height: 1.5,
+                  child: ColoredBox(color: SakinahColors.darkGold),
+                ),
+                SizedBox(height: 12),
                 Text(
                   'Peace in daily remembrance',
                   textAlign: TextAlign.center,
