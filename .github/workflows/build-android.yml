@@ -77,7 +77,6 @@ jobs:
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           echo "Using build-tools: $BUILD_TOOLS"
 
-          # Ensure a valid keystore exists for universal v1+v2+v3 signing
           KEYSTORE="$HOME/.android/debug.keystore"
           if [ ! -f "$KEYSTORE" ]; then
             mkdir -p "$HOME/.android"
@@ -105,6 +104,27 @@ jobs:
             "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 10
             ls -lh "$APK"
           done
+
+      - name: Upload ARM64 APK Artifact (Recommended)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sakinah-v1.2.0-arm64-apk
+          path: Sakinah-v1.2.0-arm64.apk
+          if-no-files-found: error
+
+      - name: Upload Universal APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sakinah-v1.2.0-universal-apk
+          path: Sakinah-v1.2.0-universal.apk
+          if-no-files-found: error
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sakinah-v1.2.0-aab
+          path: Sakinah-v1.2.0.aab
+          if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
