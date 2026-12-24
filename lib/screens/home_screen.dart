@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import '../data/categories_data.dart';
 import '../data/duas_data.dart';
+import '../data/salah_data.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/geometric_motif.dart';
+import '../widgets/home_prayer_card.dart';
 import 'category_duas_screen.dart';
 import 'dua_detail_screen.dart';
+import 'salah_guide_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState appState;
@@ -23,269 +26,637 @@ class HomeScreen extends StatelessWidget {
     return kAllDuas.where((d) => d.categoryId == categoryId).length;
   }
 
+  DuaItem _dailyDhikr() {
+    final audioDuas = kAllDuas.where((d) => d.hasHumanRecitation).toList();
+    if (audioDuas.isEmpty) return appState.duaOfTheDay;
+    final day = DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays;
+    return audioDuas[(day + 3) % audioDuas.length];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final reciterService = appState.reciterService;
+
     return ListenableBuilder(
-      listenable: appState,
+      listenable: Listenable.merge([appState, reciterService]),
       builder: (context, _) {
         final p = context.palette;
         final lang = appState.language;
         final s = AppStrings(lang);
         final isMorning = DateTime.now().hour < 16;
         final dailyDua = appState.duaOfTheDay;
+        final dailyDhikr = _dailyDhikr();
         final featured = kDuaCategories.where((c) => c.isFeatured).toList();
+        final salahDone = appState.completedCountFor(kSalahSteps);
+        final wuduDone = appState.completedCountFor(kWuduSteps);
 
         return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          s.greetingSubtitle,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: p.gold,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          isMorning ? s.greetingMorning : s.greetingEvening,
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => appState.toggleNightMode(context),
-                    tooltip: Theme.of(context).brightness == Brightness.dark
-                        ? s.themeLight
-                        : s.themeDark,
-                    style: IconButton.styleFrom(
-                      backgroundColor: p.surface,
-                      side: BorderSide(color: p.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      padding: const EdgeInsets.all(10),
-                    ),
-                    icon: Icon(
-                      Theme.of(context).brightness == Brightness.dark
-                          ? Icons.wb_sunny_outlined
-                          : Icons.nights_stay_outlined,
-                      size: 20,
-                      color: p.gold,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: p.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: p.border),
-                    ),
-                    child: GeometricMotif(
-                      size: 28,
-                      color: p.primary,
-                      strokeWidth: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Search bar trigger
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
-            sliver: SliverToBoxAdapter(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: onOpenSearch,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  decoration: BoxDecoration(
-                    color: p.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: p.border),
-                  ),
+          child: CustomScrollView(
+            slivers: [
+              // Header (top-right circular logo removed per request)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+                sliver: SliverToBoxAdapter(
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Icon(Icons.search_rounded, size: 20, color: p.inkMuted),
-                      const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          s.searchHint,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: p.inkMuted,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.greetingSubtitle,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: p.gold,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              isMorning ? s.greetingMorning : s.greetingEvening,
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => appState.toggleNightMode(context),
+                        tooltip: Theme.of(context).brightness == Brightness.dark
+                            ? s.themeLight
+                            : s.themeDark,
+                        style: IconButton.styleFrom(
+                          backgroundColor: p.surface,
+                          side: BorderSide(color: p.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          padding: const EdgeInsets.all(10),
+                        ),
+                        icon: Icon(
+                          Theme.of(context).brightness == Brightness.dark
+                              ? Icons.wb_sunny_outlined
+                              : Icons.nights_stay_outlined,
+                          size: 20,
+                          color: p.gold,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
-          ),
 
-          // Dua of the Day hero card
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: SliverToBoxAdapter(
-              child: _DailyDuaCard(
-                dua: dailyDua,
-                lang: lang,
-                strings: s,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => DuaDetailScreen(
-                        appState: appState,
-                        dua: dailyDua,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-
-          // Featured quick access
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 26, 20, 10),
-            sliver: SliverToBoxAdapter(
-              child: Text(
-                s.quickAccess,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 44,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                scrollDirection: Axis.horizontal,
-                itemCount: featured.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final cat = featured[index];
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(22),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => CategoryDuasScreen(
-                            appState: appState,
-                            category: cat,
-                          ),
-                        ),
-                      );
-                    },
+              // Search bar trigger
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                sliver: SliverToBoxAdapter(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: onOpenSearch,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 13),
                       decoration: BoxDecoration(
-                        color: p.primarySoft,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: p.primary.withValues(alpha: 0.14),
-                        ),
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: p.border),
                       ),
                       child: Row(
                         children: [
-                          Icon(cat.icon, size: 17, color: p.primary),
-                          const SizedBox(width: 7),
-                          Text(
-                            cat.name.of(lang),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: p.primary,
+                          Icon(Icons.search_rounded,
+                              size: 20, color: p.inkMuted),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              s.searchHint,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: p.inkMuted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
-            ),
-          ),
 
-          // All sections grid
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Text(
-                    s.allSections,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${kDuaCategories.length}',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: p.inkMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+              // Prayer Times Card (all 5 daily prayers + countdown)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                sliver: SliverToBoxAdapter(
+                  child: HomePrayerCard(language: lang),
+                ),
               ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.32,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final cat = kDuaCategories[index];
-                  final count = _countFor(cat.id);
-                  return _CategoryTile(
-                    category: cat,
+
+              // Dua of the Day hero card
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverToBoxAdapter(
+                  child: _DailyDuaCard(
+                    dua: dailyDua,
                     lang: lang,
-                    countLabel: s.duaCount(count),
+                    strings: s,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => CategoryDuasScreen(
+                          builder: (_) => DuaDetailScreen(
                             appState: appState,
-                            category: cat,
+                            dua: dailyDua,
                           ),
                         ),
                       );
                     },
-                  );
-                },
-                childCount: kDuaCategories.length,
+                  ),
+                ),
+              ),
+
+              // Daily Dhikr card with Arabic, translation & audio
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: _DailyDhikrCard(
+                    appState: appState,
+                    dua: dailyDhikr,
+                    lang: lang,
+                    onOpen: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => DuaDetailScreen(
+                            appState: appState,
+                            dua: dailyDhikr,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // Continue Learning card (Wudu & Salah progress)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: _ContinueLearningCard(
+                    lang: lang,
+                    salahDone: salahDone,
+                    salahTotal: kSalahSteps.length,
+                    wuduDone: wuduDone,
+                    wuduTotal: kWuduSteps.length,
+                    onOpenSalah: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SalahGuideScreen(
+                            appState: appState,
+                            guideTitle: s.completeSalahGuide,
+                            steps: kSalahSteps,
+                          ),
+                        ),
+                      );
+                    },
+                    onOpenWudu: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SalahGuideScreen(
+                            appState: appState,
+                            guideTitle: s.learnWuduTitle,
+                            steps: kWuduSteps,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // Featured quick access
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    s.quickAccess,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: featured.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    itemBuilder: (context, index) {
+                      final cat = featured[index];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CategoryDuasScreen(
+                                appState: appState,
+                                category: cat,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: p.primarySoft,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                              color: p.primary.withValues(alpha: 0.14),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(cat.icon, size: 17, color: p.primary),
+                              const SizedBox(width: 7),
+                              Text(
+                                cat.name.of(lang),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: p.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // All sections grid
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Text(
+                        s.allSections,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${kDuaCategories.length}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: p.inkMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1.32,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final cat = kDuaCategories[index];
+                      final count = _countFor(cat.id);
+                      return _CategoryTile(
+                        category: cat,
+                        lang: lang,
+                        countLabel: s.duaCount(count),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CategoryDuasScreen(
+                                appState: appState,
+                                category: cat,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    childCount: kDuaCategories.length,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DailyDhikrCard extends StatelessWidget {
+  final AppState appState;
+  final DuaItem dua;
+  final AppLanguage lang;
+  final VoidCallback onOpen;
+
+  const _DailyDhikrCard({
+    required this.appState,
+    required this.dua,
+    required this.lang,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final reciterService = appState.reciterService;
+    final isCurrent = reciterService.isCurrentTrack(
+      dua.quranSurah!,
+      dua.quranAyah!,
+      appState.reciter,
+    );
+    final playing = isCurrent && reciterService.isPlaying;
+    final loading = isCurrent && reciterService.isLoading;
+
+    final label = switch (lang) {
+      AppLanguage.ur => 'آج کا ذکر',
+      AppLanguage.hi => 'आज का ज़िक्र',
+      AppLanguage.ar => 'ذكر اليوم',
+      _ => 'DAILY DHIKR',
+    };
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onOpen,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: playing ? p.primary : p.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.3,
+                    color: p.gold,
+                  ),
+                ),
+                const Spacer(),
+                Material(
+                  color: playing ? p.primary : p.primarySoft,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => reciterService.togglePlay(
+                      surah: dua.quranSurah!,
+                      ayah: dua.quranAyah!,
+                      reciter: appState.reciter,
+                      title: dua.title.of(lang),
+                    ),
+                    child: SizedBox(
+                      width: 34,
+                      height: 34,
+                      child: loading
+                          ? Padding(
+                              padding: const EdgeInsets.all(9),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: p.primary,
+                              ),
+                            )
+                          : Icon(
+                              playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 20,
+                              color: playing
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : p.primary,
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  dua.arabic,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: arabicTextStyle(
+                    fontSize: 21,
+                    color: p.ink,
+                    height: 1.85,
+                  ),
+                ),
               ),
             ),
+            const SizedBox(height: 6),
+            Text(
+              dua.translation.of(lang),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                color: p.inkMuted,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${dua.reference} · ${appState.reciter.shortName}',
+              style: TextStyle(
+                fontSize: 11,
+                color: p.gold,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContinueLearningCard extends StatelessWidget {
+  final AppLanguage lang;
+  final int salahDone;
+  final int salahTotal;
+  final int wuduDone;
+  final int wuduTotal;
+  final VoidCallback onOpenSalah;
+  final VoidCallback onOpenWudu;
+
+  const _ContinueLearningCard({
+    required this.lang,
+    required this.salahDone,
+    required this.salahTotal,
+    required this.wuduDone,
+    required this.wuduTotal,
+    required this.onOpenSalah,
+    required this.onOpenWudu,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    final heading = switch (lang) {
+      AppLanguage.ur => 'سیکھنا جاری رکھیں',
+      AppLanguage.hi => 'सीखना जारी रखें',
+      AppLanguage.ar => 'تابع التعلّم',
+      _ => 'CONTINUE LEARNING',
+    };
+    final salahLabel = switch (lang) {
+      AppLanguage.ur => 'نماز گائیڈ',
+      AppLanguage.hi => 'नमाज़ गाइड',
+      AppLanguage.ar => 'تعلم الصلاة',
+      _ => 'Salah Guide',
+    };
+    final wuduLabel = switch (lang) {
+      AppLanguage.ur => 'وضو کا طریقہ',
+      AppLanguage.hi => 'वुज़ू का तरीक़ा',
+      AppLanguage.ar => 'تعلم الوضوء',
+      _ => 'Wudu Guide',
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            heading,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.3,
+              color: p.gold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ProgressMiniTile(
+                  icon: Icons.mosque_outlined,
+                  label: salahLabel,
+                  done: salahDone,
+                  total: salahTotal,
+                  onTap: onOpenSalah,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ProgressMiniTile(
+                  icon: Icons.water_drop_outlined,
+                  label: wuduLabel,
+                  done: wuduDone,
+                  total: wuduTotal,
+                  onTap: onOpenWudu,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
-      },
+  }
+}
+
+class _ProgressMiniTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int done;
+  final int total;
+  final VoidCallback onTap;
+
+  const _ProgressMiniTile({
+    required this.icon,
+    required this.label,
+    required this.done,
+    required this.total,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final progress = total > 0 ? done / total : 0.0;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(13),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: p.surfaceMuted,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 17, color: p.primary),
+                const Spacer(),
+                Text(
+                  '$done/$total',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: p.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: p.ink,
+              ),
+            ),
+            const SizedBox(height: 7),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: p.border,
+                valueColor: AlwaysStoppedAnimation<Color>(p.primary),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
