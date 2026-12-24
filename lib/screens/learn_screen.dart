@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/salah_data.dart';
+import '../l10n/strings.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
@@ -18,6 +19,7 @@ class LearnScreen extends StatelessWidget {
       listenable: appState,
       builder: (context, _) {
         final p = context.palette;
+        final s = AppStrings(appState.language);
         final salahDone = appState.completedCountFor(kSalahSteps);
         final wuduDone = appState.completedCountFor(kWuduSteps);
         final ghuslDone = appState.completedCountFor(kGhuslSteps);
@@ -36,7 +38,7 @@ class LearnScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'LEARN NAMAZ',
+                          s.navNamaz.toUpperCase(),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -46,7 +48,7 @@ class LearnScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Step by Step',
+                          s.learnNamazTitle,
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                       ],
@@ -130,17 +132,18 @@ class LearnScreen extends StatelessWidget {
 
               // Main Hero Card: Complete Salah Guide
               _HeroGuideCard(
-                title: 'Complete Salah Guide',
+                title: s.completeSalahGuide,
                 subtitle:
-                    'All 17 stages from Niyyah to Salam with animated posture guides, authentic Arabic & ${appState.madhhab.displayName} notes.',
+                    '17 steps · ${appState.madhhab.displayName} notes',
                 completed: salahDone,
                 total: kSalahSteps.length,
+                completedLabel: s.completedOf(salahDone, kSalahSteps.length),
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => SalahGuideScreen(
                         appState: appState,
-                        guideTitle: 'Learn Namaz',
+                        guideTitle: s.completeSalahGuide,
                         steps: kSalahSteps,
                       ),
                     ),
@@ -153,10 +156,10 @@ class LearnScreen extends StatelessWidget {
               // 5 Daily Prayers & Rak'ahs
               _GuideTile(
                 icon: Icons.schedule_rounded,
-                title: '5 Daily Prayers & Rak\'ahs',
+                title: s.dailyPrayersTitle,
                 subtitle:
-                    'Fajr, Dhuhr, Asr, Maghrib, and Isha — Fard, Sunnah & Witr breakdowns.',
-                badge: '5 Prayers',
+                    'Fajr · Dhuhr · Asr · Maghrib · Isha',
+                badge: '5',
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -170,16 +173,15 @@ class LearnScreen extends StatelessWidget {
               // Wudu Guide
               _GuideTile(
                 icon: Icons.water_drop_outlined,
-                title: 'Learn Wudu (Ablution)',
-                subtitle:
-                    'Step-by-step purification before Salah with Fard & Sunnah labels.',
+                title: s.learnWuduTitle,
+                subtitle: s.completedOf(wuduDone, kWuduSteps.length),
                 badge: '$wuduDone / ${kWuduSteps.length}',
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => SalahGuideScreen(
                         appState: appState,
-                        guideTitle: 'Learn Wudu',
+                        guideTitle: s.learnWuduTitle,
                         steps: kWuduSteps,
                       ),
                     ),
@@ -191,16 +193,15 @@ class LearnScreen extends StatelessWidget {
               // Ghusl Guide
               _GuideTile(
                 icon: Icons.clean_hands_outlined,
-                title: 'Learn Ghusl (Ritual Bath)',
-                subtitle:
-                    'Complete authentic method distinguishing Fard & Sunnah acts.',
+                title: s.learnGhuslTitle,
+                subtitle: s.completedOf(ghuslDone, kGhuslSteps.length),
                 badge: '$ghuslDone / ${kGhuslSteps.length}',
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => SalahGuideScreen(
                         appState: appState,
-                        guideTitle: 'Learn Ghusl',
+                        guideTitle: s.learnGhuslTitle,
                         steps: kGhuslSteps,
                       ),
                     ),
@@ -221,16 +222,12 @@ class LearnScreen extends StatelessWidget {
                   value: appState.beginnerMode,
                   onChanged: appState.setBeginnerMode,
                   title: Text(
-                    'Beginner-friendly tips',
+                    s.beginnerTips,
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                       color: p.ink,
                     ),
-                  ),
-                  subtitle: Text(
-                    'Shows extra posture reminders and step hints.',
-                    style: TextStyle(fontSize: 12.5, color: p.inkMuted),
                   ),
                 ),
               ),
@@ -247,6 +244,7 @@ class _HeroGuideCard extends StatelessWidget {
   final String subtitle;
   final int completed;
   final int total;
+  final String completedLabel;
   final VoidCallback onTap;
 
   const _HeroGuideCard({
@@ -254,6 +252,7 @@ class _HeroGuideCard extends StatelessWidget {
     required this.subtitle,
     required this.completed,
     required this.total,
+    required this.completedLabel,
     required this.onTap,
   });
 
@@ -340,7 +339,7 @@ class _HeroGuideCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$completed of $total steps completed',
+                    completedLabel,
                     style: TextStyle(
                       fontSize: 11.5,
                       color: SakinahColors.darkGold.withValues(alpha: 0.95),
