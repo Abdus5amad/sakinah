@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
-import '../services/reciter_service.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import '../widgets/dua_audio_player.dart';
 
 class DuaDetailScreen extends StatefulWidget {
   final AppState appState;
@@ -22,84 +22,7 @@ class DuaDetailScreen extends StatefulWidget {
 }
 
 class _DuaDetailScreenState extends State<DuaDetailScreen> {
-  final ReciterService _reciter = ReciterService();
   int _readCount = 0;
-
-  @override
-  void dispose() {
-    _reciter.dispose();
-    super.dispose();
-  }
-
-  void _showReciterSheet() {
-    final p = context.palette;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: p.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: p.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Choose Qari Reciter',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                ...QariReciter.values.map((r) {
-                  final selected = widget.appState.reciter == r;
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    leading: Icon(
-                      Icons.graphic_eq_rounded,
-                      color: selected ? p.primary : p.inkMuted,
-                    ),
-                    title: Text(
-                      r.displayName,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? p.primary : p.ink,
-                      ),
-                    ),
-                    trailing: selected
-                        ? Icon(Icons.check_circle_rounded, color: p.primary)
-                        : null,
-                    onTap: () {
-                      _reciter.stop();
-                      widget.appState.setReciter(r);
-                      Navigator.of(ctx).pop();
-                    },
-                  );
-                }),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   void _copyDua(AppLanguage lang, AppStrings s) {
     final text = '''
@@ -243,161 +166,16 @@ Shared via Sakinah
 
               const SizedBox(height: 14),
 
-              // Real Human Qari Audio Player (for Quranic duas)
-              if (widget.dua.hasHumanRecitation)
-                ListenableBuilder(
-                  listenable: _reciter,
-                  builder: (context, _) {
-                    final playing = _reciter.isPlaying;
-                    final loading = _reciter.isLoading;
-                    final reciter = widget.appState.reciter;
-
-                    return Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: p.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: playing ? p.primary : p.border,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Material(
-                                color: p.primary,
-                                shape: const CircleBorder(),
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: () => _reciter.togglePlay(
-                                    widget.dua,
-                                    reciter,
-                                  ),
-                                  child: SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: loading
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(12),
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.2,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        : Icon(
-                                            playing
-                                                ? Icons.pause_rounded
-                                                : Icons.play_arrow_rounded,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onPrimary,
-                                            size: 26,
-                                          ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      reciter.displayName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: p.ink,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Surah ${widget.dua.quranSurah}:${widget.dua.quranAyah} · EveryAyah audio',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: p.inkMuted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (playing ||
-                                  _reciter.playState == ReciterPlayState.paused)
-                                IconButton(
-                                  onPressed: _reciter.stop,
-                                  icon: Icon(Icons.stop_rounded,
-                                      color: p.inkMuted, size: 22),
-                                ),
-                              TextButton(
-                                onPressed: _showReciterSheet,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: p.gold,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                ),
-                                child: const Text(
-                                  'Change',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (playing ||
-                              _reciter.playState == ReciterPlayState.paused) ...[
-                            const SizedBox(height: 10),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: _reciter.progress,
-                                minHeight: 4,
-                                backgroundColor: p.surfaceMuted,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(p.primary),
-                              ),
-                            ),
-                          ],
-                          if (_reciter.errorMessage != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              _reciter.errorMessage!,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFFB33A3A),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  },
-                )
-              else
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: p.surfaceMuted,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.graphic_eq_rounded,
-                          size: 16, color: p.inkMuted),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Human Qari audio is available for all Quranic duas.',
-                          style: TextStyle(fontSize: 12, color: p.inkMuted),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              // Reusable Global Human Qari Audio Player (with offline download!)
+              DuaAudioPlayer(
+                appState: widget.appState,
+                quranSurah: widget.dua.quranSurah,
+                quranAyah: widget.dua.quranAyah,
+                title: widget.dua.title.of(lang),
+                subtitle: widget.dua.hasHumanRecitation
+                    ? 'Surah ${widget.dua.quranSurah}:${widget.dua.quranAyah} · EveryAyah audio'
+                    : widget.dua.reference,
+              ),
 
               if (widget.appState.showTransliteration) ...[
                 const SizedBox(height: 16),
