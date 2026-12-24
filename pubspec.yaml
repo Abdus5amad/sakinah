@@ -1,7 +1,7 @@
 name: sakinah
-description: A serene, handcrafted Dua & Tasbeeh companion app with ~100 authentic duas, real human Qari recitation, Tasbeeh counter, multi-language support, and Android home screen widget.
+description: A serene, handcrafted Dua, Namaz & Tasbeeh companion app with ~100 authentic duas, real human Qari recitation with offline downloads, step-by-step animated Salah/Wudu/Ghusl guide, and Android home screen widget.
 publish_to: "none"
-version: 1.2.0+4
+version: 1.3.0+5
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -15,6 +15,8 @@ dependencies:
   share_plus: ^10.0.2
   google_fonts: ^6.2.1
   audioplayers: ^6.1.0
+  path_provider: ^2.1.4
+  http: ^1.2.2
 
 dev_dependencies:
   flutter_test:
