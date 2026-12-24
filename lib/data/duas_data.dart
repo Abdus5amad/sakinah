@@ -1,5 +1,6 @@
 import '../models/dua.dart';
 import 'duas_extra_data.dart';
+import 'funeral_duas_data.dart';
 import 'quranic_duas_data.dart';
 
 const List<DuaItem> _kCoreDailyDuas = [
@@ -1141,9 +1142,10 @@ const List<DuaItem> _kCoreDailyDuas = [
   ),
 ];
 
-/// Complete merged library of daily, Hadith, and 40+ Quranic duas (~96 entries).
+/// Complete merged library of 105+ authentic daily, Hadith, Funeral, and Quranic duas.
 final List<DuaItem> kAllDuas = [
   ..._kCoreDailyDuas.where((d) => d.categoryId != 'quranic'),
   ...kExtraDailyDuas,
+  ...kFuneralAndIllnessDuas,
   ...kQuranicDuas,
 ];
