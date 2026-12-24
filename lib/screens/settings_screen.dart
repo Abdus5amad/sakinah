@@ -625,7 +625,7 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sakinah · v1.3.1',
+                    'Sakinah · v1.4.0',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
