@@ -241,4 +241,67 @@ class AppStrings {
         'ऑफ़लाइन चलता है। कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं।',
         'يعمل دون إنترنت، بلا إعلانات أو تتبّع.',
       );
+
+  // Learn Namaz / Wudu / Ghusl
+  String get navNamaz => _t('Namaz', 'Namaz', 'نماز', 'नमाज़', 'الصلاة');
+  String get learnNamazTitle =>
+      _t('Step by Step', 'Marhala-war', 'مرحلہ وار', 'क़दम दर क़दम', 'خطوة بخطوة');
+  String get completeSalahGuide => _t(
+        'Complete Salah Guide',
+        'Mukammal Namaz Guide',
+        'مکمل نماز گائیڈ',
+        'पूरी नमाज़ गाइड',
+        'دليل الصلاة الكامل',
+      );
+  String get dailyPrayersTitle => _t(
+        '5 Daily Prayers & Rak\'ahs',
+        '5 Namazein aur Rakatein',
+        'پانچ نمازیں اور رکعتیں',
+        '5 नमाज़ें और रकअतें',
+        'الصلوات الخمس وعدد الركعات',
+      );
+  String get learnWuduTitle => _t(
+        'Learn Wudu (Ablution)',
+        'Wudu ka Tariqa',
+        'وضو کا طریقہ',
+        'वुज़ू का तरीक़ा',
+        'تعلّم الوضوء',
+      );
+  String get learnGhuslTitle => _t(
+        'Learn Ghusl (Ritual Bath)',
+        'Ghusl ka Tariqa',
+        'غسل کا طریقہ',
+        'ग़ुस्ल का तरीक़ा',
+        'تعلّم الغسل',
+      );
+  String get previous => _t('Previous', 'Pichla', 'پچھلا', 'पिछला', 'السابق');
+  String get next => _t('Next', 'Agla', 'اگلا', 'अगला', 'التالي');
+  String get finish => _t('Finish', 'Mukammal', 'مکمل', 'समाप्त', 'إنهاء');
+  String get beginnerTips => _t(
+        'Beginner-friendly tips',
+        'Asaan rehnumai',
+        'مبتدی کے لیے آسان رہنمائی',
+        'नए सीखने वालों के लिए टिप्स',
+        'نصائح للمبتدئين',
+      );
+  String stepProgress(int cur, int total) => _t(
+        'Step $cur of $total',
+        'Marhala $cur / $total',
+        'مرحلہ $cur از $total',
+        'क़दम $cur / $total',
+        'الخطوة $cur من $total',
+      );
+  String completedOf(int done, int total) => _t(
+        '$done of $total steps completed',
+        '$done / $total mukammal',
+        '$total میں سے $done مراحل مکمل',
+        '$total में से $done क़दम पूरे',
+        'تم إتمام $done من $total خطوات',
+      );
+  String get play => _t('Play', 'Sunayein', 'سنیں', 'सुनें', 'تشغيل');
+  String get pause => _t('Pause', 'Rokein', 'روکیں', 'रोकें', 'إيقاف');
+  String get qariReciter =>
+      _t('Qari Reciter', 'Qari', 'قاری کی آواز', 'क़ारी चुनें', 'القارئ');
+  String get madhhabLabel =>
+      _t('Namaz Madhhab', 'Madhhab', 'فقہی مسلک', 'मज़हब', 'المذهب');
 }
