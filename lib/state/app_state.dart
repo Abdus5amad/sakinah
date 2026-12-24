@@ -165,9 +165,13 @@ class AppState extends ChangeNotifier {
     await setThemeMode(isCurrentlyDark ? ThemeMode.light : ThemeMode.dark);
   }
 
-  Future<void> setArabicFontSize(double size) async {
+  void setArabicFontSize(double size) {
     _arabicFontSize = size.clamp(20.0, 38.0);
     notifyListeners();
+  }
+
+  Future<void> persistArabicFontSize(double size) async {
+    _arabicFontSize = size.clamp(20.0, 38.0);
     await _prefs?.setDouble(_kArabicSize, _arabicFontSize);
   }
 
