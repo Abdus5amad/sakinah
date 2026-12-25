@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.abdussamad.sakinah"
+    namespace = "com.bootscreen.sakinah"
     compileSdk = flutter.compileSdkVersion
 
     compileOptions {
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.abdussamad.sakinah"
+        applicationId = "com.bootscreen.sakinah"
         minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
