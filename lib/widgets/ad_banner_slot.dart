@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
+import '../state/app_state.dart';
 
-/// Configurable Google AdMob placement component.
+/// Configurable AdMob placement slot.
 ///
-/// Rules enforced by design:
-/// - Never displays dummy/fake advertisements.
-/// - Never renders for verified Pro users.
-/// - Stays invisible until real AdMob Unit IDs are configured in production.
+/// - Never displays ads to Pro users (`appState.isPro == true`).
+/// - Never displays dummy/fake advertisements when AdMob unit IDs are unset.
+/// - Kept completely away from Arabic Quranic text and Salah instructions.
 class AdBannerSlot extends StatelessWidget {
-  final bool isPro;
-  final String placementId;
+  final AppState appState;
+  final String placement;
+
+  /// Replace with real AdMob unit IDs once Google Mobile Ads SDK is integrated.
+  static const bool adsEnabled = false;
+  static const String homeBannerUnitId = '';
+  static const String libraryBannerUnitId = '';
 
   const AdBannerSlot({
     super.key,
-    required this.isPro,
-    required this.placementId,
+    required this.appState,
+    required this.placement,
   });
-
-  /// Populate these with real AdMob Unit IDs when publishing monetization.
-  static const Map<String, String> _configuredUnitIds = {
-    'home_banner': '',
-    'library_banner': '',
-    'optional_native': '',
-  };
 
   @override
   Widget build(BuildContext context) {
-    if (isPro) return const SizedBox.shrink();
-    final unitId = _configuredUnitIds[placementId] ?? '';
-    if (unitId.isEmpty) {
-      // No dummy ads shown before real AdMob integration is configured.
+    if (!adsEnabled || appState.isPro) {
       return const SizedBox.shrink();
     }
+    final unitId = placement == 'home' ? homeBannerUnitId : libraryBannerUnitId;
+    if (unitId.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    // Real AdWidget(ad: bannerAd) drops in here after adding google_mobile_ads.
     return const SizedBox.shrink();
   }
 }
