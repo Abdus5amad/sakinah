@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/duas_data.dart';
 import '../models/dua.dart';
 import '../models/salah.dart';
-import '../services/pro_billing_service.dart';
+import '../services/billing_service.dart';
 import '../services/reciter_service.dart';
 import '../services/widget_sync_service.dart';
 
@@ -13,15 +13,14 @@ class AppState extends ChangeNotifier {
   static const _kReciter = 'qari_reciter';
   static const _kMadhhab = 'madhhab';
   static const _kBeginnerMode = 'beginner_mode';
+  static const _kDailyReminder = 'daily_reminder_enabled';
+  static const _kQuranReminder = 'quran_reminder_enabled';
   static const _kLargeText = 'large_text_mode';
   static const _kCalcMethod = 'prayer_calc_method';
-  static const _kAsrMethod = 'asr_prayer_method';
-  static const _kUse24Hour = 'use_24_hour_clock';
-  static const _kPrayerAlerts = 'prayer_alerts_enabled';
-  static const _kQuranReminders = 'quran_reminders_enabled';
+  static const _kAsrHanafi = 'asr_hanafi';
+  static const _kUse24h = 'use_24h_clock';
   static const _kAudioQuality = 'audio_quality';
   static const _kTelegramChannel = 'telegram_channel_url';
-  static const _kDailyReminder = 'daily_reminder_enabled';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
   static const _kShowTranslation = 'show_translation';
@@ -35,24 +34,28 @@ class AppState extends ChangeNotifier {
   static const _kTasbeehToday = 'tasbeeh_today_total';
   static const _kTasbeehDate = 'tasbeeh_today_date';
 
+  static const String telegramSupportUrl = 'https://t.me/Abdus70047';
+  static const String telegramSupportHandle = '@Abdus70047';
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.abdussamad.sakinah';
+
   SharedPreferences? _prefs;
   final ReciterService reciterService = ReciterService();
-  final ProBillingService billingService = ProBillingService();
+  final BillingService billingService = BillingService();
 
   AppLanguage _language = AppLanguage.en;
   ThemeMode _themeMode = ThemeMode.light;
   QariReciter _reciter = QariReciter.alafasy;
   Madhhab _madhhab = Madhhab.hanafi;
   bool _beginnerMode = true;
+  bool _dailyReminderEnabled = false;
+  bool _quranRemindersEnabled = false;
   bool _largeTextMode = false;
   String _prayerCalcMethod = 'Karachi';
-  String _asrMethod = 'Hanafi';
+  bool _asrHanafi = true;
   bool _use24HourClock = false;
-  bool _prayerAlertsEnabled = false;
-  bool _quranRemindersEnabled = false;
-  String _audioQuality = 'Standard (128 kbps)';
+  String _audioQuality = 'standard';
   String _telegramChannelUrl = '';
-  bool _dailyReminderEnabled = false;
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
   bool _showTranslation = true;
@@ -71,19 +74,21 @@ class AppState extends ChangeNotifier {
   QariReciter get reciter => _reciter;
   Madhhab get madhhab => _madhhab;
   bool get beginnerMode => _beginnerMode;
+  bool get dailyReminderEnabled => _dailyReminderEnabled;
+  bool get quranRemindersEnabled => _quranRemindersEnabled;
   bool get largeTextMode => _largeTextMode;
   String get prayerCalcMethod => _prayerCalcMethod;
-  String get asrMethod => _asrMethod;
+  bool get asrHanafi => _asrHanafi;
   bool get use24HourClock => _use24HourClock;
-  bool get prayerAlertsEnabled => _prayerAlertsEnabled;
-  bool get quranRemindersEnabled => _quranRemindersEnabled;
   String get audioQuality => _audioQuality;
   String get telegramChannelUrl => _telegramChannelUrl;
-  bool get dailyReminderEnabled => _dailyReminderEnabled;
-  double get arabicFontSize => _arabicFontSize;
+  bool get isPro => billingService.isPro;
+  double get arabicFontSize => _largeTextMode
+      ? (_arabicFontSize + 5.0).clamp(24.0, 42.0)
+      : _arabicFontSize;
+  double get rawArabicFontSize => _arabicFontSize;
   bool get showTransliteration => _showTransliteration;
   bool get showTranslation => _showTranslation;
-  bool get isPro => billingService.isPro;
   Set<String> get bookmarks => _bookmarks;
   Set<String> get completedSteps => _completedSteps;
   Set<String> get bookmarkedSteps => _bookmarkedSteps;
@@ -112,16 +117,14 @@ class AppState extends ChangeNotifier {
       _reciter = QariReciterMeta.fromId(_prefs?.getString(_kReciter));
       _madhhab = MadhhabMeta.fromId(_prefs?.getString(_kMadhhab));
       _beginnerMode = _prefs?.getBool(_kBeginnerMode) ?? true;
+      _dailyReminderEnabled = _prefs?.getBool(_kDailyReminder) ?? false;
+      _quranRemindersEnabled = _prefs?.getBool(_kQuranReminder) ?? false;
       _largeTextMode = _prefs?.getBool(_kLargeText) ?? false;
       _prayerCalcMethod = _prefs?.getString(_kCalcMethod) ?? 'Karachi';
-      _asrMethod = _prefs?.getString(_kAsrMethod) ?? 'Hanafi';
-      _use24HourClock = _prefs?.getBool(_kUse24Hour) ?? false;
-      _prayerAlertsEnabled = _prefs?.getBool(_kPrayerAlerts) ?? false;
-      _quranRemindersEnabled = _prefs?.getBool(_kQuranReminders) ?? false;
-      _audioQuality =
-          _prefs?.getString(_kAudioQuality) ?? 'Standard (128 kbps)';
+      _asrHanafi = _prefs?.getBool(_kAsrHanafi) ?? true;
+      _use24HourClock = _prefs?.getBool(_kUse24h) ?? false;
+      _audioQuality = _prefs?.getString(_kAudioQuality) ?? 'standard';
       _telegramChannelUrl = _prefs?.getString(_kTelegramChannel) ?? '';
-      _dailyReminderEnabled = _prefs?.getBool(_kDailyReminder) ?? false;
 
       final themeName = _prefs?.getString(_kTheme);
       if (themeName == 'dark') {
@@ -186,15 +189,20 @@ class AppState extends ChangeNotifier {
     await _prefs?.setBool(_kBeginnerMode, enabled);
   }
 
+  Future<void> setDailyReminderEnabled(bool enabled) async {
+    _dailyReminderEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_kDailyReminder, enabled);
+  }
+
+  Future<void> setQuranRemindersEnabled(bool enabled) async {
+    _quranRemindersEnabled = enabled;
+    notifyListeners();
+    await _prefs?.setBool(_kQuranReminder, enabled);
+  }
+
   Future<void> setLargeTextMode(bool enabled) async {
     _largeTextMode = enabled;
-    if (enabled && _arabicFontSize < 31) {
-      _arabicFontSize = 31.0;
-      await _prefs?.setDouble(_kArabicSize, 31.0);
-    } else if (!enabled && _arabicFontSize == 31.0) {
-      _arabicFontSize = 27.0;
-      await _prefs?.setDouble(_kArabicSize, 27.0);
-    }
     notifyListeners();
     await _prefs?.setBool(_kLargeText, enabled);
   }
@@ -205,28 +213,16 @@ class AppState extends ChangeNotifier {
     await _prefs?.setString(_kCalcMethod, method);
   }
 
-  Future<void> setAsrMethod(String method) async {
-    _asrMethod = method;
+  Future<void> setAsrHanafi(bool hanafi) async {
+    _asrHanafi = hanafi;
     notifyListeners();
-    await _prefs?.setString(_kAsrMethod, method);
+    await _prefs?.setBool(_kAsrHanafi, hanafi);
   }
 
   Future<void> setUse24HourClock(bool value) async {
     _use24HourClock = value;
     notifyListeners();
-    await _prefs?.setBool(_kUse24Hour, value);
-  }
-
-  Future<void> setPrayerAlertsEnabled(bool value) async {
-    _prayerAlertsEnabled = value;
-    notifyListeners();
-    await _prefs?.setBool(_kPrayerAlerts, value);
-  }
-
-  Future<void> setQuranRemindersEnabled(bool value) async {
-    _quranRemindersEnabled = value;
-    notifyListeners();
-    await _prefs?.setBool(_kQuranReminders, value);
+    await _prefs?.setBool(_kUse24h, value);
   }
 
   Future<void> setAudioQuality(String quality) async {
@@ -239,64 +235,6 @@ class AppState extends ChangeNotifier {
     _telegramChannelUrl = url.trim();
     notifyListeners();
     await _prefs?.setString(_kTelegramChannel, _telegramChannelUrl);
-  }
-
-  Future<void> setDailyReminderEnabled(bool enabled) async {
-    _dailyReminderEnabled = enabled;
-    notifyListeners();
-    await _prefs?.setBool(_kDailyReminder, enabled);
-  }
-
-  Future<void> resetSettingsToDefaults() async {
-    _language = AppLanguage.en;
-    _themeMode = ThemeMode.light;
-    _reciter = QariReciter.alafasy;
-    _madhhab = Madhhab.hanafi;
-    _beginnerMode = true;
-    _largeTextMode = false;
-    _prayerCalcMethod = 'Karachi';
-    _asrMethod = 'Hanafi';
-    _use24HourClock = false;
-    _prayerAlertsEnabled = false;
-    _quranRemindersEnabled = false;
-    _audioQuality = 'Standard (128 kbps)';
-    _dailyReminderEnabled = false;
-    _arabicFontSize = 27.0;
-    _showTransliteration = true;
-    _showTranslation = true;
-    notifyListeners();
-    await _prefs?.setString(_kLang, 'en');
-    await _prefs?.setString(_kTheme, 'light');
-    await _prefs?.setString(_kReciter, QariReciter.alafasy.id);
-    await _prefs?.setString(_kMadhhab, Madhhab.hanafi.id);
-    await _prefs?.setBool(_kBeginnerMode, true);
-    await _prefs?.setBool(_kLargeText, false);
-    await _prefs?.setString(_kCalcMethod, 'Karachi');
-    await _prefs?.setString(_kAsrMethod, 'Hanafi');
-    await _prefs?.setBool(_kUse24Hour, false);
-    await _prefs?.setBool(_kPrayerAlerts, false);
-    await _prefs?.setBool(_kQuranReminders, false);
-    await _prefs?.setString(_kAudioQuality, 'Standard (128 kbps)');
-    await _prefs?.setBool(_kDailyReminder, false);
-    await _prefs?.setDouble(_kArabicSize, 27.0);
-    await _prefs?.setBool(_kShowTranslit, true);
-    await _prefs?.setBool(_kShowTranslation, true);
-  }
-
-  Future<void> resetAllProgress() async {
-    _completedSteps.clear();
-    _bookmarkedSteps.clear();
-    _bookmarks.clear();
-    _tasbeehCount = 0;
-    _tasbeehCycles = 0;
-    _tasbeehTodayTotal = 0;
-    notifyListeners();
-    await _prefs?.remove(_kCompletedSteps);
-    await _prefs?.remove(_kBookmarkedSteps);
-    await _prefs?.remove(_kBookmarks);
-    await _prefs?.setInt(_kTasbeehCount, 0);
-    await _prefs?.setInt(_kTasbeehCycles, 0);
-    await _prefs?.setInt(_kTasbeehToday, 0);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -337,6 +275,57 @@ class AppState extends ChangeNotifier {
     _showTranslation = value;
     notifyListeners();
     await _prefs?.setBool(_kShowTranslation, value);
+  }
+
+  Future<void> resetSettingsToDefaults() async {
+    _language = AppLanguage.en;
+    _themeMode = ThemeMode.light;
+    _reciter = QariReciter.alafasy;
+    _madhhab = Madhhab.hanafi;
+    _beginnerMode = true;
+    _dailyReminderEnabled = false;
+    _quranRemindersEnabled = false;
+    _largeTextMode = false;
+    _prayerCalcMethod = 'Karachi';
+    _asrHanafi = true;
+    _use24HourClock = false;
+    _audioQuality = 'standard';
+    _arabicFontSize = 27.0;
+    _showTransliteration = true;
+    _showTranslation = true;
+    notifyListeners();
+    await _prefs?.setString(_kLang, 'en');
+    await _prefs?.setString(_kTheme, 'light');
+    await _prefs?.setString(_kReciter, 'alafasy');
+    await _prefs?.setString(_kMadhhab, 'hanafi');
+    await _prefs?.setBool(_kBeginnerMode, true);
+    await _prefs?.setBool(_kDailyReminder, false);
+    await _prefs?.setBool(_kQuranReminder, false);
+    await _prefs?.setBool(_kLargeText, false);
+    await _prefs?.setString(_kCalcMethod, 'Karachi');
+    await _prefs?.setBool(_kAsrHanafi, true);
+    await _prefs?.setBool(_kUse24h, false);
+    await _prefs?.setString(_kAudioQuality, 'standard');
+    await _prefs?.setDouble(_kArabicSize, 27.0);
+    await _prefs?.setBool(_kShowTranslit, true);
+    await _prefs?.setBool(_kShowTranslation, true);
+    Future.microtask(syncWidget);
+  }
+
+  Future<void> resetAllProgress() async {
+    _completedSteps.clear();
+    _bookmarkedSteps.clear();
+    _bookmarks.clear();
+    _tasbeehCount = 0;
+    _tasbeehCycles = 0;
+    _tasbeehTodayTotal = 0;
+    notifyListeners();
+    await _prefs?.remove(_kCompletedSteps);
+    await _prefs?.remove(_kBookmarkedSteps);
+    await _prefs?.remove(_kBookmarks);
+    await _prefs?.setInt(_kTasbeehCount, 0);
+    await _prefs?.setInt(_kTasbeehCycles, 0);
+    await _prefs?.setInt(_kTasbeehToday, 0);
   }
 
   bool isBookmarked(String duaId) => _bookmarks.contains(duaId);
