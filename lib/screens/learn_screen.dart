@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../data/salah_data.dart';
+import '../data/special_prayers_data.dart';
 import '../l10n/strings.dart';
+import '../models/dua.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
@@ -22,9 +24,21 @@ class LearnScreen extends StatelessWidget {
         final salahDone = appState.completedCountFor(kSalahSteps);
         final wuduDone = appState.completedCountFor(kWuduSteps);
         final ghuslDone = appState.completedCountFor(kGhuslSteps);
-        final totalDone = salahDone + wuduDone + ghuslDone;
-        final totalAll =
-            kSalahSteps.length + kWuduSteps.length + kGhuslSteps.length;
+        final jumuahDone = appState.completedCountFor(kJumuahSteps);
+        final eidDone = appState.completedCountFor(kEidSteps);
+        final janazahDone = appState.completedCountFor(kJanazahSteps);
+        final totalDone = salahDone +
+            wuduDone +
+            ghuslDone +
+            jumuahDone +
+            eidDone +
+            janazahDone;
+        final totalAll = kSalahSteps.length +
+            kWuduSteps.length +
+            kGhuslSteps.length +
+            kJumuahSteps.length +
+            kEidSteps.length +
+            kJanazahSteps.length;
 
         return SafeArea(
           child: ListView(
@@ -202,6 +216,90 @@ class LearnScreen extends StatelessWidget {
                         appState: appState,
                         guideTitle: s.learnGhuslTitle,
                         steps: kGhuslSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Friday (Jumu'ah) Guide
+              _GuideTile(
+                icon: Icons.mosque_outlined,
+                title: switch (appState.language) {
+                  AppLanguage.ur => 'جمعہ کی نماز اور خطبہ',
+                  AppLanguage.hi => 'जुमा की नमाज़ और ख़ुत्बा',
+                  _ => 'Friday (Jumu\'ah) Guide',
+                },
+                subtitle: s.completedOf(jumuahDone, kJumuahSteps.length),
+                badge: '$jumuahDone / ${kJumuahSteps.length}',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: switch (appState.language) {
+                          AppLanguage.ur => 'نمازِ جمعہ',
+                          AppLanguage.hi => 'जुमा गाइड',
+                          _ => 'Jumu\'ah Guide',
+                        },
+                        steps: kJumuahSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Eid Salah Guide
+              _GuideTile(
+                icon: Icons.celebration_outlined,
+                title: switch (appState.language) {
+                  AppLanguage.ur => 'عید الفطر و عید الاضحیٰ نماز',
+                  AppLanguage.hi => 'ईद-उल-फ़ित्र व ईद-उल-अज़हा नमाज़',
+                  _ => 'Eid Salah Guide',
+                },
+                subtitle: s.completedOf(eidDone, kEidSteps.length),
+                badge: '$eidDone / ${kEidSteps.length}',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: switch (appState.language) {
+                          AppLanguage.ur => 'نمازِ عید',
+                          AppLanguage.hi => 'ईद नमाज़',
+                          _ => 'Eid Salah',
+                        },
+                        steps: kEidSteps,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+
+              // Janazah Guide
+              _GuideTile(
+                icon: Icons.spa_outlined,
+                title: switch (appState.language) {
+                  AppLanguage.ur => 'نمازِ جنازہ کا مکمل طریقہ',
+                  AppLanguage.hi => 'नमाज़-ए-जनाज़ा गाइड',
+                  _ => 'Janazah (Funeral Prayer)',
+                },
+                subtitle: s.completedOf(janazahDone, kJanazahSteps.length),
+                badge: '$janazahDone / ${kJanazahSteps.length}',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SalahGuideScreen(
+                        appState: appState,
+                        guideTitle: switch (appState.language) {
+                          AppLanguage.ur => 'نمازِ جنازہ',
+                          AppLanguage.hi => 'जनाज़ा नमाज़',
+                          _ => 'Salat al-Janazah',
+                        },
+                        steps: kJanazahSteps,
                       ),
                     ),
                   );
