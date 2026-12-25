@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 class WidgetSyncService {
   static const MethodChannel _channel =
-      MethodChannel('com.abdussamad.sakinah/widget');
+      MethodChannel('com.bootscreen.sakinah/widget');
 
   static Future<void> syncDailyDua({
     required String title,
