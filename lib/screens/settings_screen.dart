@@ -440,7 +440,7 @@ class SettingsScreen extends StatelessWidget {
 
         return SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 116),
             children: [
               Text(
                 s.navSettings,
@@ -844,7 +844,7 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => showLicensePage(
                         context: context,
                         applicationName: 'Sakina',
-                        applicationVersion: '2.3.0',
+                        applicationVersion: '2.4.0',
                       ),
                     ),
                   ],
@@ -858,7 +858,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Sakina · v2.3.0 (Build 16)',
+                      'Sakina · v2.4.0 (Build 17)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
