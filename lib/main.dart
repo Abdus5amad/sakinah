@@ -57,7 +57,7 @@ class _SakinahAppState extends State<SakinahApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Sakinah',
+      title: 'Sakina',
       debugShowCheckedModeBanner: false,
       themeMode: _lastThemeMode,
       theme: _lightTheme,
