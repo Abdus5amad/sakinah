@@ -128,14 +128,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.2.0
-          name: Sakina v2.2.0 (Pro Billing · Telegram · Complete Settings)
+          name: Sakina v2.2.0 (Connect & Share Settings)
           body: |
             ## Sakina v2.2.0
 
-            ### What's New
-            - **Complete Settings Dashboard:** Muted gold section headings, Appearance (Light/Dark/System), Language, Large Text Mode, Prayer Calculation Method, Hanafi/Standard Asr Method, 12/24-hour Clock (live on Home Prayer Times card!), Prayer & Quran Reminders, Audio Quality, My Downloads & Clear Temporary Cache, and Reset Settings to Defaults.
-            - **Sakina Pro (Google Play Billing):** Real `in_app_purchase` integration with verified purchase & restore flows (zero fake unlocks) + AdMob-ready `AdBannerSlot` that never shows ads to Pro users or displays dummy ads.
-            - **Telegram Support & Native Sharing:** Contact Support (`@Abdus70047`), configurable Telegram Channel link, Bug Report / Feature Request links, and native Android Share with Play Store URL.
+            ### Settings Enhancement
+            - Added **CONNECT & SHARE** section below Home Screen Widget and above Legal & About:
+              - **Share Sakina** — opens the native Android `ACTION_SEND` Sharesheet (no fake Play Store URL).
+              - **Contact Developer** — opens `https://t.me/Abdus70047` (Telegram app or browser fallback).
+              - **Join Our Telegram Community** — opens `https://t.me/BootScreenLabsChat` (Telegram app or browser fallback).
+            - Added Android 11+ `<queries>` HTTPS intent declaration for reliable external link launching.
+            - Preserved all existing Settings preferences, themes, bottom nav edge-to-edge fix, and features.
 
             ### Downloads
             - **`Sakina-v2.2.0-arm64.apk`** — Direct Android installer (recommended)
