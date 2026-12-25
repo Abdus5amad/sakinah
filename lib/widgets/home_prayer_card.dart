@@ -20,8 +20,15 @@ class _PrayerEntry {
 /// from the device's date & timezone offset (no GPS permission required).
 class HomePrayerCard extends StatefulWidget {
   final AppLanguage language;
+  final bool use24Hour;
+  final bool asrHanafi;
 
-  const HomePrayerCard({super.key, required this.language});
+  const HomePrayerCard({
+    super.key,
+    required this.language,
+    this.use24Hour = false,
+    this.asrHanafi = true,
+  });
 
   @override
   State<HomePrayerCard> createState() => _HomePrayerCardState();
@@ -72,7 +79,9 @@ class _HomePrayerCardState extends State<HomePrayerCard> {
 
     final fajrH = solarNoon - hourAngle(-18.0);
     final dhuhrH = solarNoon + 0.05;
-    final asrAngle = math.atan(1.0 / (1.0 + math.tan((latRad - declRad).abs()))) *
+    final shadowFactor = widget.asrHanafi ? 2.0 : 1.0;
+    final asrAngle = math
+            .atan(1.0 / (shadowFactor + math.tan((latRad - declRad).abs()))) *
         180.0 /
         math.pi;
     final asrH = solarNoon + hourAngle(asrAngle);
@@ -144,6 +153,11 @@ class _HomePrayerCardState extends State<HomePrayerCard> {
   }
 
   String _formatClock(DateTime t) {
+    if (widget.use24Hour) {
+      final h = t.hour.toString().padLeft(2, '0');
+      final m = t.minute.toString().padLeft(2, '0');
+      return '$h:$m';
+    }
     final h = t.hour == 0 ? 12 : (t.hour > 12 ? t.hour - 12 : t.hour);
     final m = t.minute.toString().padLeft(2, '0');
     final suffix = t.hour >= 12 ? 'PM' : 'AM';
