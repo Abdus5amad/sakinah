@@ -59,17 +59,17 @@ class ProScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              _FeatureRow(
+              const _FeatureRow(
                 icon: Icons.block_rounded,
                 title: 'Completely Ad-Free',
                 subtitle: 'Zero banners or promotional interruptions.',
               ),
-              _FeatureRow(
+              const _FeatureRow(
                 icon: Icons.palette_outlined,
                 title: 'Premium Themes & Customization',
                 subtitle: 'Refined Parchment & Emerald Night refinements.',
               ),
-              _FeatureRow(
+              const _FeatureRow(
                 icon: Icons.verified_outlined,
                 title: 'Verified Google Play Billing',
                 subtitle: 'No fake unlocks — verified directly by Play Store.',
