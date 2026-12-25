@@ -42,7 +42,7 @@ class LearnScreen extends StatelessWidget {
 
         return SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 116),
             children: [
               Row(
                 children: [
