@@ -717,7 +717,7 @@ class SettingsScreen extends StatelessWidget {
                     Divider(height: 1, color: p.border),
                     _LinkTile(
                       icon: Icons.info_outline_rounded,
-                      title: 'About Sakinah',
+                      title: 'About Sakina',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => buildAboutPage()),
                       ),
@@ -728,8 +728,8 @@ class SettingsScreen extends StatelessWidget {
                       title: 'Open-source Licenses',
                       onTap: () => showLicensePage(
                         context: context,
-                        applicationName: 'Sakinah',
-                        applicationVersion: '1.5.0',
+                        applicationName: 'Sakina',
+                        applicationVersion: '2.0.0',
                       ),
                     ),
                   ],
@@ -743,7 +743,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Sakinah · v1.5.0 (Build 9)',
+                      'Sakina · v2.0.0 (Build 10)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
