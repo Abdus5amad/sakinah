@@ -1,15 +1,161 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import 'info_page_screen.dart';
+import 'pro_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppState appState;
 
+  static const String _telegramSupportUrl = 'https://t.me/Abdus70047';
+  static const String _playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.abdussamad.sakinah';
+
   const SettingsScreen({super.key, required this.appState});
+
+  Future<void> _openExternalUrl(BuildContext context, String urlString) async {
+    final uri = Uri.tryParse(urlString);
+    if (uri == null) return;
+    try {
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open $urlString'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open $urlString'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _shareApp() {
+    Share.share(
+      'Sakina — Daily Duas, Qari Audio, Learn Namaz & Tasbeeh\n$_playStoreUrl',
+    );
+  }
+
+  void _showSimpleChoiceSheet({
+    required BuildContext context,
+    required String title,
+    required List<String> options,
+    required String current,
+    required ValueChanged<String> onSelected,
+  }) {
+    final p = context.palette;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: p.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              ...options.map((opt) {
+                final selected = opt == current;
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                  title: Text(
+                    opt,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? p.primary : p.ink,
+                    ),
+                  ),
+                  trailing: selected
+                      ? Icon(Icons.check_circle_rounded, color: p.primary)
+                      : null,
+                  onTap: () {
+                    onSelected(opt);
+                    Navigator.of(ctx).pop();
+                  },
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showTelegramChannelDialog(BuildContext context) {
+    final controller =
+        TextEditingController(text: appState.telegramChannelUrl);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Telegram Channel URL'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'https://t.me/your_channel',
+          ),
+          keyboardType: TextInputType.url,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          if (controller.text.trim().isNotEmpty)
+            TextButton(
+              onPressed: () {
+                final url = controller.text.trim();
+                Navigator.of(ctx).pop();
+                _openExternalUrl(context, url);
+              },
+              child: const Text('Open'),
+            ),
+          FilledButton(
+            onPressed: () async {
+              final url = controller.text.trim();
+              await appState.setTelegramChannelUrl(url);
+              if (!ctx.mounted) return;
+              Navigator.of(ctx).pop();
+              if (url.isNotEmpty && context.mounted) {
+                _openExternalUrl(context, url);
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showLanguagePicker(BuildContext context, AppStrings s) {
     final p = context.palette;
@@ -19,64 +165,56 @@ class SettingsScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: p.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: p.border,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  s.language,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                ...AppLanguage.values.map((lang) {
-                  final selected = appState.language == lang;
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              ),
+              const SizedBox(height: 16),
+              Text(s.language, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              ...AppLanguage.values.map((lang) {
+                final selected = appState.language == lang;
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                  title: Text(
+                    lang.nativeName,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? p.primary : p.ink,
                     ),
-                    title: Text(
-                      lang.nativeName,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? p.primary : p.ink,
-                      ),
-                    ),
-                    subtitle: Text(
-                      lang.subtitle,
-                      style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                    ),
-                    trailing: selected
-                        ? Icon(Icons.check_circle_rounded, color: p.primary)
-                        : null,
-                    onTap: () {
-                      appState.setLanguage(lang);
-                      Navigator.of(ctx).pop();
-                    },
-                  );
-                }),
-              ],
-            ),
+                  ),
+                  subtitle: Text(
+                    lang.subtitle,
+                    style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                  ),
+                  trailing: selected
+                      ? Icon(Icons.check_circle_rounded, color: p.primary)
+                      : null,
+                  onTap: () {
+                    appState.setLanguage(lang);
+                    Navigator.of(ctx).pop();
+                  },
+                );
+              }),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -91,187 +229,9 @@ class SettingsScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
-        return ListenableBuilder(
-          listenable: Listenable.merge([appState, reciterService]),
-          builder: (context, _) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: p.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Qari Reciter',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Tap play to preview voice (Al-Fatihah 1:1) · Tap row to select',
-                      style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                    ),
-                    const SizedBox(height: 14),
-                    ...QariReciter.values.map((r) {
-                      final selected = appState.reciter == r;
-                      final isPreviewing =
-                          reciterService.isCurrentTrack(1, 1, r);
-                      final playing =
-                          isPreviewing && reciterService.isPlaying;
-                      final loading =
-                          isPreviewing && reciterService.isLoading;
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: selected ? p.primarySoft : p.surfaceMuted,
-                          borderRadius: BorderRadius.circular(14),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () {
-                              reciterService.stop();
-                              appState.setReciter(r);
-                              Navigator.of(ctx).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content:
-                                      Text('Reciter set to ${r.displayName}'),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: selected ? p.primary : p.border,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Material(
-                                    color: playing ? p.primary : p.surface,
-                                    shape: CircleBorder(
-                                      side: BorderSide(
-                                        color: playing ? p.primary : p.border,
-                                      ),
-                                    ),
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () => reciterService.togglePlay(
-                                        surah: 1,
-                                        ayah: 1,
-                                        reciter: r,
-                                        title: 'Preview · ${r.shortName}',
-                                      ),
-                                      child: SizedBox(
-                                        width: 38,
-                                        height: 38,
-                                        child: loading
-                                            ? Padding(
-                                                padding:
-                                                    const EdgeInsets.all(10),
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: p.primary,
-                                                ),
-                                              )
-                                            : Icon(
-                                                playing
-                                                    ? Icons.pause_rounded
-                                                    : Icons.play_arrow_rounded,
-                                                size: 21,
-                                                color: playing
-                                                    ? Theme.of(context)
-                                                        .colorScheme
-                                                        .onPrimary
-                                                    : p.primary,
-                                              ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          r.displayName,
-                                          style: TextStyle(
-                                            fontSize: 14.5,
-                                            fontWeight: selected
-                                                ? FontWeight.w700
-                                                : FontWeight.w600,
-                                            color:
-                                                selected ? p.primary : p.ink,
-                                          ),
-                                        ),
-                                        Text(
-                                          playing
-                                              ? 'Playing preview…'
-                                              : 'Tap play to preview voice',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            color: playing
-                                                ? p.primary
-                                                : p.inkMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Icon(
-                                    selected
-                                        ? Icons.check_circle_rounded
-                                        : Icons.radio_button_unchecked_rounded,
-                                    color: selected ? p.primary : p.inkMuted,
-                                    size: 22,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showMadhhabPicker(BuildContext context) {
-    final p = context.palette;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: p.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
+      builder: (ctx) => ListenableBuilder(
+        listenable: Listenable.merge([appState, reciterService]),
+        builder: (context, _) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
@@ -289,42 +249,126 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                Text('Qari Reciter',
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
                 Text(
-                  'Madhhab (School of Thought)',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  'Tap play to preview voice (Al-Fatihah 1:1) · Tap row to select',
+                  style: TextStyle(fontSize: 12.5, color: p.inkMuted),
                 ),
-                const SizedBox(height: 12),
-                ...Madhhab.values.map((m) {
-                  final selected = appState.madhhab == m;
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                    leading: Icon(
-                      Icons.balance_rounded,
-                      color: selected ? p.primary : p.inkMuted,
-                    ),
-                    title: Text(
-                      m.displayName,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? p.primary : p.ink,
+                const SizedBox(height: 14),
+                ...QariReciter.values.map((r) {
+                  final selected = appState.reciter == r;
+                  final isPreviewing =
+                      reciterService.isCurrentTrack(1, 1, r);
+                  final playing = isPreviewing && reciterService.isPlaying;
+                  final loading = isPreviewing && reciterService.isLoading;
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: selected ? p.primarySoft : p.surfaceMuted,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          reciterService.stop();
+                          appState.setReciter(r);
+                          Navigator.of(ctx).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content:
+                                  Text('Reciter set to ${r.displayName}'),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: selected ? p.primary : p.border,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Material(
+                                color: playing ? p.primary : p.surface,
+                                shape: CircleBorder(
+                                  side: BorderSide(
+                                    color: playing ? p.primary : p.border,
+                                  ),
+                                ),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => reciterService.togglePlay(
+                                    surah: 1,
+                                    ayah: 1,
+                                    reciter: r,
+                                    title: 'Preview · ${r.shortName}',
+                                  ),
+                                  child: SizedBox(
+                                    width: 38,
+                                    height: 38,
+                                    child: loading
+                                        ? Padding(
+                                            padding: const EdgeInsets.all(10),
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: p.primary,
+                                            ),
+                                          )
+                                        : Icon(
+                                            playing
+                                                ? Icons.pause_rounded
+                                                : Icons.play_arrow_rounded,
+                                            size: 21,
+                                            color: playing
+                                                ? Theme.of(context)
+                                                    .colorScheme
+                                                    .onPrimary
+                                                : p.primary,
+                                          ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  r.displayName,
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                                    color: selected ? p.primary : p.ink,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected ? p.primary : p.inkMuted,
+                                size: 22,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    trailing: selected
-                        ? Icon(Icons.check_circle_rounded, color: p.primary)
-                        : null,
-                    onTap: () {
-                      appState.setMadhhab(m);
-                      Navigator.of(ctx).pop();
-                    },
                   );
                 }),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -332,9 +376,9 @@ class SettingsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear downloaded audio?'),
+        title: const Text('Clear Temporary Cache?'),
         content: const Text(
-          'Removes all cached Qari MP3 files from this device. You can download them again anytime.',
+          'Removes all downloaded Qari MP3 files from this device. You can download them again anytime.',
         ),
         actions: [
           TextButton(
@@ -348,7 +392,7 @@ class SettingsScreen extends StatelessWidget {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Downloaded audio cache cleared.'),
+                  content: Text('Temporary audio cache cleared.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -360,13 +404,13 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  void _confirmResetData(BuildContext context) {
+  void _confirmResetSettings(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset local progress?'),
+        title: const Text('Reset Settings to Defaults?'),
         content: const Text(
-          'Clears bookmarks, Tasbeeh counts, and Salah/Wudu lesson progress stored on this device.',
+          'Resets theme, language, reading, prayer, and audio preferences. Your bookmarks, Tasbeeh counts, and learning progress stay safe.',
         ),
         actions: [
           TextButton(
@@ -376,11 +420,11 @@ class SettingsScreen extends StatelessWidget {
           FilledButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              await appState.resetAllProgress();
+              await appState.resetSettingsToDefaults();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Local progress reset.'),
+                  content: Text('Settings reset to defaults.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -397,93 +441,82 @@ class SettingsScreen extends StatelessWidget {
     final reciterService = appState.reciterService;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([appState, reciterService]),
+      listenable: Listenable.merge(
+        [appState, reciterService, appState.billingService],
+      ),
       builder: (context, _) {
         final p = context.palette;
         final s = AppStrings(appState.language);
 
         return SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
             children: [
               Text(
                 s.navSettings,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
-              // ── LANGUAGE & AUDIO ────────────────────────────────────────────
-              _SectionLabel(label: s.language),
-              _CardBox(
-                child: Column(
-                  children: [
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Icon(Icons.language_rounded, color: p.primary),
-                      title: Text(
-                        appState.language.nativeName,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: p.ink),
+              // ── SAKINA PRO CARD ──────────────────────────────────────────
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ProScreen(appState: appState),
+                  ),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: p.primary,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.workspace_premium_outlined,
+                        color: SakinahColors.darkGold,
+                        size: 26,
                       ),
-                      subtitle: Text(
-                        appState.language.subtitle,
-                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              appState.isPro
+                                  ? 'Sakina Pro Active'
+                                  : 'Sakina Pro & Ad-Free',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Ad-free experience & premium customization',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xCCFFFFFF),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => _showLanguagePicker(context, s),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Icon(Icons.record_voice_over_outlined,
-                          color: p.primary),
-                      title: Text(
-                        appState.reciter.displayName,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: p.ink),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: SakinahColors.darkGold,
                       ),
-                      subtitle: Text(
-                        'Audio & Reciter · tap to preview voices',
-                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                      ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => _showReciterPicker(context),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Icon(Icons.balance_rounded, color: p.primary),
-                      title: Text(
-                        appState.madhhab.displayName,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: p.ink),
-                      ),
-                      subtitle: Text(
-                        s.madhhabLabel,
-                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                      ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => _showMadhhabPicker(context),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
               const SizedBox(height: 22),
 
-              // ── APPEARANCE ──────────────────────────────────────────────────
+              // ── APPEARANCE & LANGUAGE ────────────────────────────────────
               _SectionLabel(label: s.appearance),
               _CardBox(
                 child: Padding(
@@ -514,35 +547,54 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              _CardBox(
+                child: Column(
+                  children: [
+                    _LinkTile(
+                      icon: Icons.language_rounded,
+                      title: s.language,
+                      subtitle: appState.language.nativeName,
+                      onTap: () => _showLanguagePicker(context, s),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.largeTextMode,
+                      onChanged: appState.setLargeTextMode,
+                      secondary: Icon(Icons.format_size_rounded,
+                          color: p.primary, size: 21),
+                      title: Text('Large Text Mode',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                  ],
+                ),
+              ),
 
               const SizedBox(height: 22),
 
-              // ── READING & NOTIFICATIONS ─────────────────────────────────────
-              _SectionLabel(label: s.reading),
+              // ── QURAN READING PREFERENCES ────────────────────────────────
+              _SectionLabel(label: 'Quran Reading Preferences'),
               _CardBox(
                 child: Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Text(
-                                s.arabicFontSize,
-                                style: TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: p.ink),
-                              ),
+                              Text(s.arabicFontSize,
+                                  style:
+                                      TextStyle(fontSize: 14.5, color: p.ink)),
                               const Spacer(),
                               Text(
                                 '${appState.arabicFontSize.round()}',
                                 style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: p.gold),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: p.gold,
+                                ),
                               ),
                             ],
                           ),
@@ -588,16 +640,89 @@ class SettingsScreen extends StatelessWidget {
                       title: Text(s.beginnerTips,
                           style: TextStyle(fontSize: 14.5, color: p.ink)),
                     ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // ── PRAYER & NOTIFICATIONS ───────────────────────────────────
+              const _SectionLabel(label: 'Prayer & Notifications'),
+              _CardBox(
+                child: Column(
+                  children: [
+                    _LinkTile(
+                      icon: Icons.public_rounded,
+                      title: 'Calculation Method',
+                      subtitle: appState.prayerCalcMethod,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: 'Prayer Calculation Method',
+                        options: const [
+                          'Karachi',
+                          'MWL',
+                          'ISNA',
+                          'Umm al-Qura',
+                          'Egyptian',
+                        ],
+                        current: appState.prayerCalcMethod,
+                        onSelected: appState.setPrayerCalcMethod,
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.balance_rounded,
+                      title: 'Asr Prayer Method',
+                      subtitle: appState.asrMethod,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: 'Asr Prayer Method',
+                        options: const ['Hanafi', 'Standard (Shafi\'i/Maliki/Hanbali)'],
+                        current: appState.asrMethod,
+                        onSelected: appState.setAsrMethod,
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.mosque_outlined,
+                      title: s.madhhabLabel,
+                      subtitle: appState.madhhab.displayName,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: s.madhhabLabel,
+                        options: Madhhab.values.map((m) => m.displayName).toList(),
+                        current: appState.madhhab.displayName,
+                        onSelected: (val) {
+                          final match = Madhhab.values.firstWhere(
+                            (m) => m.displayName == val,
+                            orElse: () => Madhhab.hanafi,
+                          );
+                          appState.setMadhhab(match);
+                        },
+                      ),
+                    ),
                     Divider(height: 1, color: p.border),
                     SwitchListTile(
-                      value: appState.dailyReminderEnabled,
-                      onChanged: appState.setDailyReminderEnabled,
-                      title: Text('Daily Dua Reminder Preference',
+                      value: appState.use24HourClock,
+                      onChanged: appState.setUse24HourClock,
+                      title: Text('24-hour Clock',
                           style: TextStyle(fontSize: 14.5, color: p.ink)),
-                      subtitle: Text(
-                        'Saved locally (OS notification alerts coming soon)',
-                        style: TextStyle(fontSize: 11.5, color: p.inkMuted),
-                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.prayerAlertsEnabled,
+                      onChanged: appState.setPrayerAlertsEnabled,
+                      title: Text('Prayer Notifications & Alerts',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                      subtitle: Text('Saved locally for upcoming alert scheduler',
+                          style: TextStyle(fontSize: 11.5, color: p.inkMuted)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.quranRemindersEnabled,
+                      onChanged: appState.setQuranRemindersEnabled,
+                      title: Text('Quranic Reminders',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
                     ),
                   ],
                 ),
@@ -605,69 +730,48 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
-              // ── STORAGE, CACHE & DATA CONTROLS ──────────────────────────────
-              const _SectionLabel(label: 'Storage & Data'),
+              // ── AUDIO & DOWNLOADS ────────────────────────────────────────
+              const _SectionLabel(label: 'Audio & Downloads'),
               _CardBox(
                 child: Column(
                   children: [
+                    _LinkTile(
+                      icon: Icons.record_voice_over_outlined,
+                      title: 'Qari Reciter',
+                      subtitle: appState.reciter.displayName,
+                      onTap: () => _showReciterPicker(context),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.graphic_eq_rounded,
+                      title: 'Recitation Audio Quality',
+                      subtitle: appState.audioQuality,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: 'Recitation Audio Quality',
+                        options: const [
+                          'Standard (128 kbps)',
+                          'High (192 kbps)',
+                        ],
+                        current: appState.audioQuality,
+                        onSelected: appState.setAudioQuality,
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
                     ListTile(
-                      leading:
-                          Icon(Icons.folder_outlined, color: p.primary),
-                      title: Text('Downloaded Audio',
-                          style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink)),
+                      leading: Icon(Icons.download_done_rounded,
+                          color: p.primary, size: 21),
+                      title: Text('My Downloads',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
                       subtitle: Text(
-                        '${reciterService.downloadedCount} files · ${reciterService.downloadedSizeLabel}',
-                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                        '${reciterService.downloadedCount} audio files · ${reciterService.downloadedSizeLabel}',
+                        style: TextStyle(fontSize: 12, color: p.inkMuted),
                       ),
                       trailing: TextButton(
                         onPressed: reciterService.downloadedCount > 0
                             ? () => _confirmClearAudio(context)
                             : null,
-                        child: const Text('Clear Cache'),
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      leading: Icon(Icons.restore_rounded, color: p.gold),
-                      title: Text('Data & Privacy Controls',
-                          style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink)),
-                      subtitle: Text(
-                        'Reset local bookmarks, Tasbeeh & lesson progress',
-                        style: TextStyle(fontSize: 12, color: p.inkMuted),
-                      ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => _confirmResetData(context),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      leading:
-                          Icon(Icons.widgets_outlined, color: p.primary),
-                      title: Text(s.homeWidget,
-                          style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink)),
-                      subtitle: Text(s.widgetDescription,
-                          style: TextStyle(fontSize: 12, color: p.inkMuted)),
-                      trailing: TextButton(
-                        onPressed: () async {
-                          await appState.syncWidget();
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(s.widgetSynced),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                        child: const Text('Sync'),
+                        child: const Text('Clear'),
                       ),
                     ),
                   ],
@@ -676,11 +780,56 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
-              // ── LEGAL, SUPPORT & ABOUT ──────────────────────────────────────
-              const _SectionLabel(label: 'Legal & Support'),
+              // ── ABOUT & SUPPORT ──────────────────────────────────────────
+              const _SectionLabel(label: 'About & Support'),
               _CardBox(
                 child: Column(
                   children: [
+                    _LinkTile(
+                      icon: Icons.send_outlined,
+                      title: 'Contact Support (Telegram)',
+                      subtitle: '@Abdus70047',
+                      onTap: () =>
+                          _openExternalUrl(context, _telegramSupportUrl),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.campaign_outlined,
+                      title: 'Join Telegram Channel',
+                      subtitle: appState.telegramChannelUrl.isEmpty
+                          ? 'Tap to configure channel link'
+                          : appState.telegramChannelUrl,
+                      onTap: () => _showTelegramChannelDialog(context),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.ios_share_rounded,
+                      title: 'Share Sakina',
+                      subtitle: 'Share Google Play Store link',
+                      onTap: _shareApp,
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.system_update_outlined,
+                      title: 'Check for Updates',
+                      subtitle: 'Current: v2.2.0 (Build 13)',
+                      onTap: () => _openExternalUrl(context, _playStoreUrl),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.bug_report_outlined,
+                      title: 'Report a Bug',
+                      onTap: () =>
+                          _openExternalUrl(context, _telegramSupportUrl),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.lightbulb_outline_rounded,
+                      title: 'Request a Feature',
+                      onTap: () =>
+                          _openExternalUrl(context, _telegramSupportUrl),
+                    ),
+                    Divider(height: 1, color: p.border),
                     _LinkTile(
                       icon: Icons.privacy_tip_outlined,
                       title: 'Privacy Policy',
@@ -699,23 +848,6 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     Divider(height: 1, color: p.border),
                     _LinkTile(
-                      icon: Icons.verified_user_outlined,
-                      title: 'App Permissions',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => buildPermissionsPage()),
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    _LinkTile(
-                      icon: Icons.support_agent_outlined,
-                      title: 'Contact & Support',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => buildContactPage()),
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    _LinkTile(
                       icon: Icons.info_outline_rounded,
                       title: 'About Sakina',
                       onTap: () => Navigator.of(context).push(
@@ -724,39 +856,23 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     Divider(height: 1, color: p.border),
                     _LinkTile(
-                      icon: Icons.code_rounded,
-                      title: 'Open-source Licenses',
-                      onTap: () => showLicensePage(
-                        context: context,
-                        applicationName: 'Sakina',
-                        applicationVersion: '2.1.1',
-                      ),
+                      icon: Icons.restart_alt_rounded,
+                      title: 'Reset Settings to Defaults',
+                      onTap: () => _confirmResetSettings(context),
                     ),
                   ],
                 ),
               ),
 
               const SizedBox(height: 20),
-
-              // ── VERSION FOOTER ──────────────────────────────────────────────
               Center(
-                child: Column(
-                  children: [
-                    Text(
-                      'Sakina · v2.1.1 (Build 12)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: p.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      s.offlineNote,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11.5, color: p.inkMuted),
-                    ),
-                  ],
+                child: Text(
+                  'Sakina · v2.2.0 (Build 13)',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: p.inkMuted,
+                  ),
                 ),
               ),
             ],
@@ -783,7 +899,7 @@ class _SectionLabel extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
-          color: p.inkMuted,
+          color: p.gold,
         ),
       ),
     );
@@ -813,11 +929,13 @@ class _CardBox extends StatelessWidget {
 class _LinkTile extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   const _LinkTile({
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.onTap,
   });
 
@@ -827,6 +945,14 @@ class _LinkTile extends StatelessWidget {
     return ListTile(
       leading: Icon(icon, color: p.primary, size: 21),
       title: Text(title, style: TextStyle(fontSize: 14.5, color: p.ink)),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: p.inkMuted),
+            )
+          : null,
       trailing: Icon(Icons.chevron_right_rounded, color: p.inkMuted),
       onTap: onTap,
     );
