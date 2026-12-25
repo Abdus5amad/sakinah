@@ -20,7 +20,7 @@ class AppStrings {
     }
   }
 
-  String get appName => 'Sakinah';
+  String get appName => 'Sakina';
   String get tagline => _t(
         'Peace in daily remembrance',
         'Rozmarra ki duayein aur sukoon',
@@ -213,11 +213,11 @@ class AppStrings {
         'أداة الشاشة الرئيسية',
       );
   String get widgetDescription => _t(
-        'Long-press your Android home screen → Widgets → Sakinah to pin the Dua of the Day.',
-        'Android home screen par der tak dabayein → Widgets → Sakinah chunein.',
-        'اینڈرائیڈ ہوم اسکرین پر دیر تک دبائیں → Widgets → Sakinah منتخب کریں۔',
-        'Android होम स्क्रीन पर देर तक दबाएँ → Widgets → Sakinah चुनें।',
-        'اضغط مطولاً على الشاشة الرئيسية ← الأدوات ← Sakinah.',
+        'Long-press your Android home screen → Widgets → Sakina to pin the Dua of the Day.',
+        'Android home screen par der tak dabayein → Widgets → Sakina chunein.',
+        'اینڈرائیڈ ہوم اسکرین پر دیر تک دبائیں → Widgets → Sakina منتخب کریں۔',
+        'Android होम स्क्रीन पर देर तक दबाएँ → Widgets → Sakina चुनें।',
+        'اضغط مطولاً على الشاشة الرئيسية ← الأدوات ← Sakina.',
       );
   String get syncWidget => _t(
         'Sync widget now',
