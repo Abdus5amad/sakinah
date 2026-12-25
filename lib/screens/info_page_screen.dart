@@ -82,12 +82,12 @@ class InfoPageScreen extends StatelessWidget {
 InfoPageScreen buildPrivacyPolicyPage() {
   return const InfoPageScreen(
     title: 'Privacy Policy',
-    subtitle: 'Accurate summary of how Sakinah handles data · Effective Dec 2026',
+    subtitle: 'Accurate summary of how Sakina handles data · Effective Dec 2026',
     sections: [
       InfoSection(
         heading: 'No Accounts, Ads, or Tracking',
         body:
-            'Sakinah does not require an account, does not display advertisements, and does not include analytics or tracking SDKs. We do not collect, sell, or share your personal information.',
+            'Sakina does not require an account, does not display advertisements, and does not include analytics or tracking SDKs. We do not collect, sell, or share your personal information.',
       ),
       InfoSection(
         heading: 'Local On-Device Storage',
@@ -107,7 +107,7 @@ InfoPageScreen buildPrivacyPolicyPage() {
       InfoSection(
         heading: 'Location & Sensors',
         body:
-            'Sakinah does not request GPS/location, camera, microphone, contacts, or storage permissions. Prayer times on the Home screen are estimated offline using your device\'s local date and timezone offset.',
+            'Sakina does not request GPS/location, camera, microphone, contacts, or storage permissions. Prayer times on the Home screen are estimated offline using your device\'s local date and timezone offset.',
       ),
     ],
   );
@@ -116,17 +116,17 @@ InfoPageScreen buildPrivacyPolicyPage() {
 InfoPageScreen buildTermsPage() {
   return const InfoPageScreen(
     title: 'Terms & Conditions',
-    subtitle: 'Terms for using Sakinah · Last updated Dec 2026',
+    subtitle: 'Terms for using Sakina · Last updated Dec 2026',
     sections: [
       InfoSection(
         heading: 'Educational & Devotional Purpose',
         body:
-            'Sakinah is provided as a free companion for learning daily Duas, Quranic supplications, Wudu, Ghusl, and Salah. For specific religious rulings or personal circumstances, please consult a qualified Islamic scholar.',
+            'Sakina is provided as a free companion for learning daily Duas, Quranic supplications, Wudu, Ghusl, and Salah. For specific religious rulings or personal circumstances, please consult a qualified Islamic scholar.',
       ),
       InfoSection(
         heading: 'Audio Recitations',
         body:
-            'Quranic audio recitations are streamed directly from EveryAyah.com and belong to their respective reciters and publishers. Sakinah does not redistribute modified audio or use synthetic AI voices for Arabic recitation.',
+            'Quranic audio recitations are streamed directly from EveryAyah.com and belong to their respective reciters and publishers. Sakina does not redistribute modified audio or use synthetic AI voices for Arabic recitation.',
       ),
       InfoSection(
         heading: 'Estimated Prayer Times',
@@ -144,11 +144,11 @@ InfoPageScreen buildTermsPage() {
 
 InfoPageScreen buildAboutPage() {
   return const InfoPageScreen(
-    title: 'About Sakinah',
+    title: 'About Sakina',
     subtitle: 'A calm, offline-first Islamic Dua, Namaz & Tasbeeh companion',
     sections: [
       InfoSection(
-        heading: 'What Sakinah Includes',
+        heading: 'What Sakina Includes',
         body:
             '• 106+ authentic Duas across 15 categories (Morning, Evening, Sleep, Quranic, Eating, Study & Writing, Home, Masjid, Travel, Parents & Family, Forgiveness, Protection, Weather, Gratitude, and Illness & Funeral).\n'
             '• Complete 17-step Salah guide, 8-step Wudu guide, 5-step Ghusl guide, and 5 Daily Prayers Rak\'ah reference.\n'
@@ -158,8 +158,9 @@ InfoPageScreen buildAboutPage() {
             '• Native Android Home Screen Widget synced with the Dua of the Day.',
       ),
       InfoSection(
-        heading: 'Developer',
-        body: 'Built by Abdus Samad (com.abdussamad.sakinah).',
+        heading: 'Purpose',
+        body:
+            'Sakina is designed to keep daily remembrance simple, calm, authentic, and accessible offline — free of ads and unnecessary clutter.',
       ),
     ],
   );
@@ -173,13 +174,12 @@ InfoPageScreen buildContactPage() {
       InfoSection(
         heading: 'Accuracy First',
         body:
-            'If you spot any typo in Arabic text, transliteration, translation, or Hadith reference, please report it so it can be verified and fixed in the next release.',
+            'If you spot any typo in Arabic text, transliteration, translation, or Hadith reference, please note your app version (Sakina v2.0.0), Android version, and the exact Dua or Salah step so it can be verified and corrected.',
       ),
       InfoSection(
-        heading: 'How to Reach Out',
+        heading: 'Feedback & Support',
         body:
-            'GitHub Repository: github.com/Abdus5amad/sakinah\n'
-            'Include your app version (v1.5.0), device model, Android version, and the Dua/step name for the fastest fix.',
+            'Support options are available through the official Sakina distribution listing on Google Play.',
       ),
     ],
   );
