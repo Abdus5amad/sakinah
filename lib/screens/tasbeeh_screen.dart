@@ -346,7 +346,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
 
               // Stats bar
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 116),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
