@@ -167,6 +167,28 @@ const List<DuaItem> kExtraDailyDuas = [
     reference: 'Sahih Muslim 2028',
   ),
   DuaItem(
+    id: 'extra_eat_sweet',
+    categoryId: 'eating',
+    title: LocalizedText(
+      en: 'Before Eating Sweets or Fruit (General Meal Dua)',
+      romanUrdu: 'Meetha ya phal khane ki dua',
+      ur: 'میٹھا یا پھل کھانے کی دعا',
+      hi: 'मीठा या फल खाने की दुआ',
+      ar: 'عند أكل الحلوى أو الفاكهة',
+    ),
+    arabic: 'بِسْمِ اللَّهِ ... الْحَمْدُ لِلَّهِ',
+    transliteration: 'Bismillah (before) · Alhamdulillah (after)',
+    translation: LocalizedText(
+      en: 'Note: There is no separate Sahih Hadith specifying a unique dua exclusively for sweets. Follow the Prophetic Sunnah for all food: say Bismillah before eating and Alhamdulillah after.',
+      romanUrdu:
+          'Wazahat: Sirf meethay ke liye alag koi Sahih Hadith nahi hai. Har khane ki tarah shuru mein Bismillah aur baad mein Alhamdulillah kahein.',
+      ur: 'وضاحت: صرف میٹھے کے لیے الگ کوئی صحیح حدیث ثابت نہیں۔ ہر کھانے کی طرح شروع میں بسم اللہ اور بعد میں الحمد للہ کہیں۔',
+      hi: 'स्पष्टीकरण: सिर्फ़ मीठे के लिए कोई अलग सहीह हदीस नहीं है। हर खाने की तरह शुरू में बिस्मिल्लाह और बाद में अल्हम्दुलिल्लाह कहें।',
+      ar: 'لا يوجد دعاء صحيح مخصص للحلوى وحدها؛ يُقال بسم الله قبلها والحمد لله بعدها.',
+    ),
+    reference: 'Sahih al-Bukhari 5376 · Sahih Muslim 2042',
+  ),
+  DuaItem(
     id: 'extra_eat2',
     categoryId: 'eating',
     title: LocalizedText(
