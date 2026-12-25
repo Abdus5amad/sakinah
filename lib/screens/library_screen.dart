@@ -9,8 +9,13 @@ import 'dua_detail_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   final AppState appState;
+  final ValueNotifier<String?>? searchTrigger;
 
-  const LibraryScreen({super.key, required this.appState});
+  const LibraryScreen({
+    super.key,
+    required this.appState,
+    this.searchTrigger,
+  });
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -23,7 +28,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
   String? _selectedCategoryId;
 
   @override
+  void initState() {
+    super.initState();
+    widget.searchTrigger?.addListener(_onSearchTrigger);
+  }
+
+  void _onSearchTrigger() {
+    final incoming = widget.searchTrigger?.value;
+    if (incoming != null && incoming.isNotEmpty && mounted) {
+      _searchController.text = incoming;
+      setState(() {
+        _query = incoming;
+        _selectedCategoryId = null;
+        _savedOnly = false;
+      });
+      widget.searchTrigger?.value = null;
+    }
+  }
+
+  @override
   void dispose() {
+    widget.searchTrigger?.removeListener(_onSearchTrigger);
     _searchController.dispose();
     super.dispose();
   }
@@ -183,7 +208,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 116),
                     itemCount: duas.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
