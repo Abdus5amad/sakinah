@@ -37,7 +37,7 @@ lib/
     tasbeeh_screen.dart
     settings_screen.dart
 android/app/src/main/
-  kotlin/com/abdussamad/sakinah/
+  kotlin/com/bootscreen/sakinah/
     MainActivity.kt             # MethodChannel bridge for widget updates
     SakinahWidgetProvider.kt    # Native Android Home Screen Widget
   res/
@@ -61,7 +61,7 @@ android/app/src/main/
 2. **Bootstrap missing Gradle wrapper & launcher icon assets** (safe — does not overwrite your `lib/` or widget files):
    ```bash
    cd /Users/abdussamad/.gemini/antigravity/scratch/sakinah
-   flutter create --platforms=android --org com.abdussamad .
+   flutter create --platforms=android --org com.bootscreen .
    flutter pub get
    ```
 
@@ -89,7 +89,7 @@ android/app/src/main/
    ```
    Output: `build/app/outputs/bundle/release/app-release.aab`
 5. **Upload to Google Play Console**:
-   - Create an app (`Sakinah`), package ID `com.abdussamad.sakinah`.
+   - Create an app (`Sakinah`), package ID `com.bootscreen.sakinah`.
    - Complete the Data Safety form (no ads, no tracking, no accounts — data stays locally on device).
    - Add screenshots, feature graphic (1024×500), and a simple privacy policy URL.
    - Upload `app-release.aab` to Internal Testing first, then Production.
