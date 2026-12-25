@@ -33,10 +33,11 @@ class BillingService extends ChangeNotifier {
         return;
       }
 
-      _purchaseSub = _iap.purchaseStream.listen(
+      _purchaseSub ??= _iap.purchaseStream.listen(
         _onPurchaseUpdated,
         onError: (_) {
           _statusMessage = 'Purchase stream encountered an error.';
+          _loading = false;
           notifyListeners();
         },
       );
@@ -72,9 +73,17 @@ class BillingService extends ChangeNotifier {
 
   Future<void> buyProduct(ProductDetails product) async {
     if (!_storeAvailable) return;
+    _loading = true;
     _statusMessage = null;
-    final param = PurchaseParam(productDetails: product);
-    await _iap.buyNonConsumable(purchaseParam: param);
+    notifyListeners();
+    try {
+      final param = PurchaseParam(productDetails: product);
+      await _iap.buyNonConsumable(purchaseParam: param);
+    } catch (_) {
+      _loading = false;
+      _statusMessage = 'Could not start purchase flow.';
+      notifyListeners();
+    }
   }
 
   Future<void> restorePurchases() async {
@@ -101,12 +110,16 @@ class BillingService extends ChangeNotifier {
           _statusMessage = 'Sakina Pro is active.';
         }
       } else if (purchase.status == PurchaseStatus.error) {
-        _statusMessage = 'Purchase failed. Please try again.';
+        _statusMessage =
+            purchase.error?.message ?? 'Purchase failed. Please try again.';
+      } else if (purchase.status == PurchaseStatus.canceled) {
+        _statusMessage = 'Purchase canceled.';
       }
       if (purchase.pendingCompletePurchase) {
         await _iap.completePurchase(purchase);
       }
     }
+    _loading = false;
     notifyListeners();
   }
 
