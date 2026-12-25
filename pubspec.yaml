@@ -1,7 +1,7 @@
 name: sakinah
 description: Sakina — a serene, offline-first Islamic Dua, Namaz & Tasbeeh companion app with 106+ authentic duas, real human Qari recitation, animated Salah/Wudu/Ghusl guides, and Android home screen widget.
 publish_to: "none"
-version: 2.2.1+14
+version: 2.2.0+13
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
