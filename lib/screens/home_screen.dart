@@ -13,13 +13,22 @@ import 'salah_guide_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState appState;
-  final VoidCallback onOpenSearch;
+  final void Function([String? query]) onOpenSearch;
 
   const HomeScreen({
     super.key,
     required this.appState,
     required this.onOpenSearch,
   });
+
+  static const _quickOccasions = [
+    ('Eating', Icons.restaurant_outlined),
+    ('Sleeping', Icons.bedtime_outlined),
+    ('Travel', Icons.flight_takeoff_outlined),
+    ('Protection', Icons.shield_outlined),
+    ('Forgiveness', Icons.favorite_border_rounded),
+    ('Knowledge', Icons.menu_book_outlined),
+  ];
 
   int _countFor(String categoryId) {
     return kAllDuas.where((d) => d.categoryId == categoryId).length;
@@ -64,12 +73,12 @@ class HomeScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              s.greetingSubtitle,
+                              '${s.greetingSubtitle} · ${isMorning ? 'Sabah al-Khayr' : 'Masa al-Khayr'}',
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: p.gold,
-                                letterSpacing: 0.4,
+                                letterSpacing: 0.35,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -106,13 +115,13 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-              // Search bar trigger
+              // Search bar trigger + occasion quick-search chips
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                 sliver: SliverToBoxAdapter(
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
-                    onTap: onOpenSearch,
+                    onTap: () => onOpenSearch(),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 13),
@@ -143,6 +152,48 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _quickOccasions.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final (label, icon) = _quickOccasions[index];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => onOpenSearch(label),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: p.surfaceMuted,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 14, color: p.primary),
+                              const SizedBox(width: 5),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: p.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
               // Prayer Times Card (all 5 daily prayers + countdown)
               SliverPadding(
@@ -150,8 +201,8 @@ class HomeScreen extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: HomePrayerCard(
                     language: lang,
-                    use24Hour: appState.use24HourClock,
                     asrHanafi: appState.asrHanafi,
+                    use24HourClock: appState.use24HourClock,
                   ),
                 ),
               ),
@@ -322,7 +373,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 116),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
