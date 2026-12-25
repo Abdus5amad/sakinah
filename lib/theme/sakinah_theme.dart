@@ -13,16 +13,22 @@ class SakinahColors {
   static const Color lightPrimarySoft = Color(0xFFE4ECE9);
   static const Color lightGold = Color(0xFF9F7434);
 
-  // Dark — Midnight Emerald & Warm Brass
-  static const Color darkCanvas = Color(0xFF0E1715);
-  static const Color darkSurface = Color(0xFF15221F);
-  static const Color darkSurfaceMuted = Color(0xFF1B2C28);
-  static const Color darkBorder = Color(0xFF263B36);
+  // Dark — Deep Green-Black & Warm Champagne Gold
+  static const Color darkCanvas = Color(0xFF0B1513);
+  static const Color darkSurface = Color(0xFF13231F);
+  static const Color darkSurfaceMuted = Color(0xFF1A2E29);
+  static const Color darkBorder = Color(0xFF243A34);
   static const Color darkInk = Color(0xFFF1ECE1);
   static const Color darkInkMuted = Color(0xFFA0ABA5);
   static const Color darkPrimary = Color(0xFFD5B16E);
   static const Color darkPrimarySoft = Color(0xFF213631);
   static const Color darkGold = Color(0xFFD5B16E);
+
+  // Liquid Glass Navigation Surface Tokens
+  static const Color lightGlassFill = Color(0xE8FFFDF8);
+  static const Color lightGlassBorder = Color(0x99E0D7C6);
+  static const Color darkGlassFill = Color(0xDF13231F);
+  static const Color darkGlassBorder = Color(0x55D5B16E);
 }
 
 class SakinahPalette extends ThemeExtension<SakinahPalette> {
@@ -35,6 +41,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
   final Color primary;
   final Color primarySoft;
   final Color gold;
+  final Color glassFill;
+  final Color glassBorder;
 
   const SakinahPalette({
     required this.canvas,
@@ -46,6 +54,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     required this.primary,
     required this.primarySoft,
     required this.gold,
+    required this.glassFill,
+    required this.glassBorder,
   });
 
   static const light = SakinahPalette(
@@ -58,6 +68,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     primary: SakinahColors.lightPrimary,
     primarySoft: SakinahColors.lightPrimarySoft,
     gold: SakinahColors.lightGold,
+    glassFill: SakinahColors.lightGlassFill,
+    glassBorder: SakinahColors.lightGlassBorder,
   );
 
   static const dark = SakinahPalette(
@@ -70,6 +82,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     primary: SakinahColors.darkPrimary,
     primarySoft: SakinahColors.darkPrimarySoft,
     gold: SakinahColors.darkGold,
+    glassFill: SakinahColors.darkGlassFill,
+    glassBorder: SakinahColors.darkGlassBorder,
   );
 
   @override
@@ -83,6 +97,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     Color? primary,
     Color? primarySoft,
     Color? gold,
+    Color? glassFill,
+    Color? glassBorder,
   }) {
     return SakinahPalette(
       canvas: canvas ?? this.canvas,
@@ -94,6 +110,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
       primary: primary ?? this.primary,
       primarySoft: primarySoft ?? this.primarySoft,
       gold: gold ?? this.gold,
+      glassFill: glassFill ?? this.glassFill,
+      glassBorder: glassBorder ?? this.glassBorder,
     );
   }
 
@@ -110,6 +128,8 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
       primary: Color.lerp(primary, other.primary, t)!,
       primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
       gold: Color.lerp(gold, other.gold, t)!,
+      glassFill: Color.lerp(glassFill, other.glassFill, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
     );
   }
 }
