@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/tasbeeh_data.dart';
 import '../l10n/strings.dart';
-import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/geometric_motif.dart';
