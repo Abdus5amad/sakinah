@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -158,73 +157,67 @@ class _MainShellState extends State<MainShell> {
           ),
 
           // Seamless edge-to-edge bottom navigation bar matching app theme
-          // and extending smoothly behind the Android gesture/system nav bar.
-          ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.fromLTRB(
-                  8,
-                  6,
-                  8,
-                  bottomInset > 0 ? bottomInset : 8,
-                ),
-                decoration: BoxDecoration(
-                  color: (isDark
-                          ? SakinahColors.darkSurface
-                          : SakinahColors.lightSurface)
-                      .withValues(alpha: isDark ? 0.94 : 0.96),
-                  border: Border(
-                    top: BorderSide(color: p.border, width: 0.8),
-                  ),
-                ),
-                child: Row(
-                  children: List.generate(navItems.length, (i) {
-                    final item = navItems[i];
-                    final selected = i == _index;
-                    return Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => setState(() => _index = i),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? p.primarySoft
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                selected ? item.active : item.icon,
-                                size: 21,
-                                color: selected ? p.primary : p.inkMuted,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: selected ? p.primary : p.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
+          // without unnecessary GPU BackdropFilter blur overhead.
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+              8,
+              6,
+              8,
+              bottomInset > 0 ? bottomInset : 8,
+            ),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? SakinahColors.darkSurface
+                  : SakinahColors.lightSurface,
+              border: Border(
+                top: BorderSide(color: p.border, width: 0.8),
               ),
+            ),
+            child: Row(
+              children: List.generate(navItems.length, (i) {
+                final item = navItems[i];
+                final selected = i == _index;
+                return Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => setState(() => _index = i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? p.primarySoft
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            selected ? item.active : item.icon,
+                            size: 21,
+                            color: selected ? p.primary : p.inkMuted,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: selected ? p.primary : p.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ),
           ),
         ],
