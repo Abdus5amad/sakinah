@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -19,8 +20,19 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  final ValueNotifier<String?> _librarySearchTrigger =
+      ValueNotifier<String?>(null);
 
-  void _openLibrarySearch() {
+  @override
+  void dispose() {
+    _librarySearchTrigger.dispose();
+    super.dispose();
+  }
+
+  void _openLibrarySearch([String? initialQuery]) {
+    if (initialQuery != null && initialQuery.isNotEmpty) {
+      _librarySearchTrigger.value = initialQuery;
+    }
     setState(() => _index = 1);
   }
 
@@ -37,7 +49,10 @@ class _MainShellState extends State<MainShell> {
         appState: widget.appState,
         onOpenSearch: _openLibrarySearch,
       ),
-      LibraryScreen(appState: widget.appState),
+      LibraryScreen(
+        appState: widget.appState,
+        searchTrigger: _librarySearchTrigger,
+      ),
       LearnScreen(appState: widget.appState),
       TasbeehScreen(appState: widget.appState),
       SettingsScreen(appState: widget.appState),
@@ -69,6 +84,7 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       backgroundColor: p.canvas,
+      extendBody: true,
       body: MediaQuery.removePadding(
         context: context,
         removeBottom: true,
@@ -77,150 +93,173 @@ class _MainShellState extends State<MainShell> {
           children: screens,
         ),
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Persistent mini audio bar when a recitation is active
-          ListenableBuilder(
-            listenable: reciterService,
-            builder: (context, _) {
-              if (!reciterService.hasActiveTrack) {
-                return const SizedBox.shrink();
-              }
-              final playing = reciterService.isPlaying;
-              return Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: p.primarySoft,
-                  border: Border(
-                    top: BorderSide(
-                      color: p.primary.withValues(alpha: 0.14),
-                      width: 1,
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.fromLTRB(
+          14,
+          0,
+          14,
+          bottomInset > 0 ? bottomInset + 6 : 12,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.glassFill,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: p.glassBorder, width: 0.9),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Integrated audio mini-player inside the continuous liquid surface
+                  ListenableBuilder(
+                    listenable: reciterService,
+                    builder: (context, _) {
+                      if (!reciterService.hasActiveTrack) {
+                        return const SizedBox.shrink();
+                      }
+                      final playing = reciterService.isPlaying;
+                      return Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: p.primarySoft.withValues(alpha: 0.55),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: p.glassBorder,
+                              width: 0.7,
+                            ),
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 7,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.graphic_eq_rounded,
+                              size: 18,
+                              color: p.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    reciterService.activeTitle ?? 'Recitation',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: p.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    reciterService.activeReciterName ?? '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: p.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: playing
+                                  ? reciterService.pause
+                                  : reciterService.resume,
+                              icon: Icon(
+                                playing
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: p.primary,
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: reciterService.stop,
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: p.inkMuted,
+                                size: 19,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      children: List.generate(navItems.length, (i) {
+                        final item = navItems[i];
+                        final selected = i == _index;
+                        return Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(22),
+                            onTap: () => setState(() => _index = i),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? p.primarySoft
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    selected ? item.active : item.icon,
+                                    size: 21,
+                                    color: selected ? p.primary : p.inkMuted,
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: selected ? p.primary : p.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.graphic_eq_rounded, size: 18, color: p.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            reciterService.activeTitle ?? 'Recitation',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink,
-                            ),
-                          ),
-                          Text(
-                            reciterService.activeReciterName ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: p.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: playing
-                          ? reciterService.pause
-                          : reciterService.resume,
-                      icon: Icon(
-                        playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: p.primary,
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: reciterService.stop,
-                      icon: Icon(Icons.close_rounded,
-                          color: p.inkMuted, size: 19),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-
-          // Seamless edge-to-edge bottom navigation bar matching app theme
-          // without unnecessary GPU BackdropFilter blur overhead.
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              8,
-              6,
-              8,
-              bottomInset > 0 ? bottomInset : 8,
-            ),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? SakinahColors.darkSurface
-                  : SakinahColors.lightSurface,
-              border: Border(
-                top: BorderSide(color: p.border, width: 0.8),
+                ],
               ),
             ),
-            child: Row(
-              children: List.generate(navItems.length, (i) {
-                final item = navItems[i];
-                final selected = i == _index;
-                return Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => setState(() => _index = i),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? p.primarySoft
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            selected ? item.active : item.icon,
-                            size: 21,
-                            color: selected ? p.primary : p.inkMuted,
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: selected ? p.primary : p.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
           ),
-        ],
+        ),
       ),
     );
   }
