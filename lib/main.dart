@@ -8,6 +8,7 @@ import 'theme/sakinah_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
@@ -36,8 +37,6 @@ class _SakinahAppState extends State<SakinahApp> {
   }
 
   void _onAppStateChanged() {
-    // Only rebuild MaterialApp when language or themeMode actually changes.
-    // Tasbeeh taps, bookmarks, and font sliders stay local and silky smooth.
     if (_appState.language != _lastLang ||
         _appState.themeMode != _lastThemeMode) {
       setState(() {
@@ -75,10 +74,24 @@ class _SakinahAppState extends State<SakinahApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) {
-        return Directionality(
-          textDirection:
-              _lastLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: child ?? const SizedBox.shrink(),
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final overlay = SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarIconBrightness:
+              isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarContrastEnforced: false,
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlay,
+          child: Directionality(
+            textDirection:
+                _lastLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: SplashScreen(appState: _appState),
