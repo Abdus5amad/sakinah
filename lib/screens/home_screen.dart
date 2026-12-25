@@ -148,7 +148,11 @@ class HomeScreen extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 sliver: SliverToBoxAdapter(
-                  child: HomePrayerCard(language: lang),
+                  child: HomePrayerCard(
+                    language: lang,
+                    use24Hour: appState.use24HourClock,
+                    asrHanafi: appState.asrHanafi,
+                  ),
                 ),
               ),
 
