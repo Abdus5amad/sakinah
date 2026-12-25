@@ -110,7 +110,17 @@ class AppState extends ChangeNotifier {
     return '${now.year}-${now.month}-${now.day}';
   }
 
+  bool _lastIsPro = false;
+
+  void _onBillingChanged() {
+    if (billingService.isPro != _lastIsPro) {
+      _lastIsPro = billingService.isPro;
+      notifyListeners();
+    }
+  }
+
   Future<void> load() async {
+    billingService.addListener(_onBillingChanged);
     try {
       _prefs = await SharedPreferences.getInstance();
       _language = AppLanguageMeta.fromCode(_prefs?.getString(_kLang));
@@ -429,6 +439,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    billingService.removeListener(_onBillingChanged);
     reciterService.dispose();
     billingService.dispose();
     super.dispose();
