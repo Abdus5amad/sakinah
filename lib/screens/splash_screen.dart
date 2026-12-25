@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import '../widgets/sakina_logo.dart';
 import 'main_shell.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -22,14 +23,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: SakinahColors.lightPrimary,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-    );
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 520),
@@ -45,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
             const Duration(seconds: 2),
             onTimeout: () {},
           ),
-      Future<void>.delayed(const Duration(milliseconds: 900)),
+      Future<void>.delayed(const Duration(milliseconds: 850)),
     ]);
     if (!mounted || _navigated) return;
     _navigated = true;
@@ -69,53 +62,48 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? SakinahColors.darkCanvas : SakinahColors.lightCanvas;
+    final logoPrimary =
+        isDark ? SakinahColors.darkGold : SakinahColors.lightPrimary;
+    final logoAccent =
+        isDark ? SakinahColors.darkInk : SakinahColors.lightGold;
+    final wordColor =
+        isDark ? SakinahColors.darkInk : SakinahColors.lightPrimary;
+
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: bg,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
+      ),
+    );
+
     return Scaffold(
-      backgroundColor: SakinahColors.lightPrimary,
+      backgroundColor: bg,
       body: Center(
         child: FadeTransition(
           opacity: _fadeIn,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'سَكِينَة',
-                  style: TextStyle(
-                    fontSize: 44,
-                    color: SakinahColors.darkGold,
-                    fontWeight: FontWeight.w600,
-                    height: 1.3,
-                  ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Sakinah',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    color: SakinahColors.lightSurface,
-                    letterSpacing: 1.6,
-                  ),
-                ),
-                SizedBox(height: 14),
-                SizedBox(
-                  width: 44,
-                  height: 1.5,
-                  child: ColoredBox(color: SakinahColors.darkGold),
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Peace in daily remembrance',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: Color(0xB8FFFDF8),
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SakinaLogoMark(
+                size: 88,
+                primaryColor: logoPrimary,
+                accentColor: logoAccent,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Sakina',
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      color: wordColor,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.4,
+                    ),
+              ),
+            ],
           ),
         ),
       ),
