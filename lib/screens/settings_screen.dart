@@ -844,7 +844,7 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => showLicensePage(
                         context: context,
                         applicationName: 'Sakina',
-                        applicationVersion: '2.2.0',
+                        applicationVersion: '2.2.1',
                       ),
                     ),
                   ],
@@ -858,7 +858,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Sakina · v2.2.0 (Build 13)',
+                      'Sakina · v2.2.1 (Build 14)',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
