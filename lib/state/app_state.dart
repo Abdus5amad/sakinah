@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/duas_data.dart';
 import '../models/dua.dart';
 import '../models/salah.dart';
+import '../services/pro_billing_service.dart';
 import '../services/reciter_service.dart';
 import '../services/widget_sync_service.dart';
 
@@ -12,6 +13,14 @@ class AppState extends ChangeNotifier {
   static const _kReciter = 'qari_reciter';
   static const _kMadhhab = 'madhhab';
   static const _kBeginnerMode = 'beginner_mode';
+  static const _kLargeText = 'large_text_mode';
+  static const _kCalcMethod = 'prayer_calc_method';
+  static const _kAsrMethod = 'asr_prayer_method';
+  static const _kUse24Hour = 'use_24_hour_clock';
+  static const _kPrayerAlerts = 'prayer_alerts_enabled';
+  static const _kQuranReminders = 'quran_reminders_enabled';
+  static const _kAudioQuality = 'audio_quality';
+  static const _kTelegramChannel = 'telegram_channel_url';
   static const _kDailyReminder = 'daily_reminder_enabled';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
@@ -28,12 +37,21 @@ class AppState extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   final ReciterService reciterService = ReciterService();
+  final ProBillingService billingService = ProBillingService();
 
   AppLanguage _language = AppLanguage.en;
   ThemeMode _themeMode = ThemeMode.light;
   QariReciter _reciter = QariReciter.alafasy;
   Madhhab _madhhab = Madhhab.hanafi;
   bool _beginnerMode = true;
+  bool _largeTextMode = false;
+  String _prayerCalcMethod = 'Karachi';
+  String _asrMethod = 'Hanafi';
+  bool _use24HourClock = false;
+  bool _prayerAlertsEnabled = false;
+  bool _quranRemindersEnabled = false;
+  String _audioQuality = 'Standard (128 kbps)';
+  String _telegramChannelUrl = '';
   bool _dailyReminderEnabled = false;
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
@@ -53,10 +71,19 @@ class AppState extends ChangeNotifier {
   QariReciter get reciter => _reciter;
   Madhhab get madhhab => _madhhab;
   bool get beginnerMode => _beginnerMode;
+  bool get largeTextMode => _largeTextMode;
+  String get prayerCalcMethod => _prayerCalcMethod;
+  String get asrMethod => _asrMethod;
+  bool get use24HourClock => _use24HourClock;
+  bool get prayerAlertsEnabled => _prayerAlertsEnabled;
+  bool get quranRemindersEnabled => _quranRemindersEnabled;
+  String get audioQuality => _audioQuality;
+  String get telegramChannelUrl => _telegramChannelUrl;
   bool get dailyReminderEnabled => _dailyReminderEnabled;
   double get arabicFontSize => _arabicFontSize;
   bool get showTransliteration => _showTransliteration;
   bool get showTranslation => _showTranslation;
+  bool get isPro => billingService.isPro;
   Set<String> get bookmarks => _bookmarks;
   Set<String> get completedSteps => _completedSteps;
   Set<String> get bookmarkedSteps => _bookmarkedSteps;
@@ -85,6 +112,15 @@ class AppState extends ChangeNotifier {
       _reciter = QariReciterMeta.fromId(_prefs?.getString(_kReciter));
       _madhhab = MadhhabMeta.fromId(_prefs?.getString(_kMadhhab));
       _beginnerMode = _prefs?.getBool(_kBeginnerMode) ?? true;
+      _largeTextMode = _prefs?.getBool(_kLargeText) ?? false;
+      _prayerCalcMethod = _prefs?.getString(_kCalcMethod) ?? 'Karachi';
+      _asrMethod = _prefs?.getString(_kAsrMethod) ?? 'Hanafi';
+      _use24HourClock = _prefs?.getBool(_kUse24Hour) ?? false;
+      _prayerAlertsEnabled = _prefs?.getBool(_kPrayerAlerts) ?? false;
+      _quranRemindersEnabled = _prefs?.getBool(_kQuranReminders) ?? false;
+      _audioQuality =
+          _prefs?.getString(_kAudioQuality) ?? 'Standard (128 kbps)';
+      _telegramChannelUrl = _prefs?.getString(_kTelegramChannel) ?? '';
       _dailyReminderEnabled = _prefs?.getBool(_kDailyReminder) ?? false;
 
       final themeName = _prefs?.getString(_kTheme);
@@ -118,12 +154,11 @@ class AppState extends ChangeNotifier {
         _prefs?.setString(_kTasbeehDate, _todayKey());
         _prefs?.setInt(_kTasbeehToday, 0);
       }
-    } catch (_) {
-      // Never block app launch if preferences storage is slow or unavailable.
-    }
+    } catch (_) {}
 
     notifyListeners();
     Future.microtask(syncWidget);
+    Future.microtask(billingService.initialize);
   }
 
   Future<void> setLanguage(AppLanguage lang) async {
@@ -151,10 +186,101 @@ class AppState extends ChangeNotifier {
     await _prefs?.setBool(_kBeginnerMode, enabled);
   }
 
+  Future<void> setLargeTextMode(bool enabled) async {
+    _largeTextMode = enabled;
+    if (enabled && _arabicFontSize < 31) {
+      _arabicFontSize = 31.0;
+      await _prefs?.setDouble(_kArabicSize, 31.0);
+    } else if (!enabled && _arabicFontSize == 31.0) {
+      _arabicFontSize = 27.0;
+      await _prefs?.setDouble(_kArabicSize, 27.0);
+    }
+    notifyListeners();
+    await _prefs?.setBool(_kLargeText, enabled);
+  }
+
+  Future<void> setPrayerCalcMethod(String method) async {
+    _prayerCalcMethod = method;
+    notifyListeners();
+    await _prefs?.setString(_kCalcMethod, method);
+  }
+
+  Future<void> setAsrMethod(String method) async {
+    _asrMethod = method;
+    notifyListeners();
+    await _prefs?.setString(_kAsrMethod, method);
+  }
+
+  Future<void> setUse24HourClock(bool value) async {
+    _use24HourClock = value;
+    notifyListeners();
+    await _prefs?.setBool(_kUse24Hour, value);
+  }
+
+  Future<void> setPrayerAlertsEnabled(bool value) async {
+    _prayerAlertsEnabled = value;
+    notifyListeners();
+    await _prefs?.setBool(_kPrayerAlerts, value);
+  }
+
+  Future<void> setQuranRemindersEnabled(bool value) async {
+    _quranRemindersEnabled = value;
+    notifyListeners();
+    await _prefs?.setBool(_kQuranReminders, value);
+  }
+
+  Future<void> setAudioQuality(String quality) async {
+    _audioQuality = quality;
+    notifyListeners();
+    await _prefs?.setString(_kAudioQuality, quality);
+  }
+
+  Future<void> setTelegramChannelUrl(String url) async {
+    _telegramChannelUrl = url.trim();
+    notifyListeners();
+    await _prefs?.setString(_kTelegramChannel, _telegramChannelUrl);
+  }
+
   Future<void> setDailyReminderEnabled(bool enabled) async {
     _dailyReminderEnabled = enabled;
     notifyListeners();
     await _prefs?.setBool(_kDailyReminder, enabled);
+  }
+
+  Future<void> resetSettingsToDefaults() async {
+    _language = AppLanguage.en;
+    _themeMode = ThemeMode.light;
+    _reciter = QariReciter.alafasy;
+    _madhhab = Madhhab.hanafi;
+    _beginnerMode = true;
+    _largeTextMode = false;
+    _prayerCalcMethod = 'Karachi';
+    _asrMethod = 'Hanafi';
+    _use24HourClock = false;
+    _prayerAlertsEnabled = false;
+    _quranRemindersEnabled = false;
+    _audioQuality = 'Standard (128 kbps)';
+    _dailyReminderEnabled = false;
+    _arabicFontSize = 27.0;
+    _showTransliteration = true;
+    _showTranslation = true;
+    notifyListeners();
+    await _prefs?.setString(_kLang, 'en');
+    await _prefs?.setString(_kTheme, 'light');
+    await _prefs?.setString(_kReciter, QariReciter.alafasy.id);
+    await _prefs?.setString(_kMadhhab, Madhhab.hanafi.id);
+    await _prefs?.setBool(_kBeginnerMode, true);
+    await _prefs?.setBool(_kLargeText, false);
+    await _prefs?.setString(_kCalcMethod, 'Karachi');
+    await _prefs?.setString(_kAsrMethod, 'Hanafi');
+    await _prefs?.setBool(_kUse24Hour, false);
+    await _prefs?.setBool(_kPrayerAlerts, false);
+    await _prefs?.setBool(_kQuranReminders, false);
+    await _prefs?.setString(_kAudioQuality, 'Standard (128 kbps)');
+    await _prefs?.setBool(_kDailyReminder, false);
+    await _prefs?.setDouble(_kArabicSize, 27.0);
+    await _prefs?.setBool(_kShowTranslit, true);
+    await _prefs?.setBool(_kShowTranslation, true);
   }
 
   Future<void> resetAllProgress() async {
@@ -315,6 +441,7 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     reciterService.dispose();
+    billingService.dispose();
     super.dispose();
   }
 }
