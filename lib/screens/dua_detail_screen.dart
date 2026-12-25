@@ -58,7 +58,7 @@ ${widget.dua.transliteration}
 ${widget.dua.translation.of(lang)}
 
 — ${widget.dua.reference}
-Shared via Sakinah
+Shared via Sakina
 '''
         .trim();
     Share.share(text);
