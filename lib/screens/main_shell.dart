@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -27,6 +28,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final s = AppStrings(widget.appState.language);
     final reciterService = widget.appState.reciterService;
 
@@ -41,146 +43,212 @@ class _MainShellState extends State<MainShell> {
       SettingsScreen(appState: widget.appState),
     ];
 
-    return Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            child: IndexedStack(
-              index: _index,
-              children: screens,
-            ),
-          ),
-          // Persistent mini audio player when navigating between screens
-          ListenableBuilder(
-            listenable: reciterService,
-            builder: (context, _) {
-              if (!reciterService.hasActiveTrack) {
-                return const SizedBox.shrink();
-              }
-              final playing = reciterService.isPlaying;
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: p.primarySoft,
-                  border: Border(top: BorderSide(color: p.border)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.graphic_eq_rounded, size: 18, color: p.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            reciterService.activeTitle ?? 'Recitation',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: p.ink,
-                            ),
-                          ),
-                          Text(
-                            reciterService.activeReciterName ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: p.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: playing
-                          ? reciterService.pause
-                          : reciterService.resume,
-                      icon: Icon(
-                        playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: p.primary,
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: reciterService.stop,
-                      icon: Icon(Icons.close_rounded,
-                          color: p.inkMuted, size: 20),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
+    final navItems = [
+      (icon: Icons.home_outlined, active: Icons.home_rounded, label: s.navHome),
+      (
+        icon: Icons.menu_book_outlined,
+        active: Icons.menu_book_rounded,
+        label: s.navLibrary,
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: p.surface,
-          border: Border(
-            top: BorderSide(color: p.border, width: 1),
-          ),
+      (
+        icon: Icons.mosque_outlined,
+        active: Icons.mosque_rounded,
+        label: s.navNamaz,
+      ),
+      (
+        icon: Icons.radio_button_checked_outlined,
+        active: Icons.radio_button_checked,
+        label: s.navTasbeeh,
+      ),
+      (
+        icon: Icons.tune_outlined,
+        active: Icons.tune_rounded,
+        label: s.navSettings,
+      ),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      body: Padding(
+        padding: const EdgeInsets.only(bottom: 78),
+        child: IndexedStack(
+          index: _index,
+          children: screens,
         ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            backgroundColor: p.surface,
-            indicatorColor: p.primarySoft,
-            height: 66,
-            labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? p.primary : p.inkMuted,
-              );
-            }),
-            iconTheme: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return IconThemeData(
-                size: 21,
-                color: selected ? p.primary : p.inkMuted,
-              );
-            }),
-          ),
-          child: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            elevation: 0,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: s.navHome,
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Persistent mini audio bar (restrained translucent glass treatment)
+            ListenableBuilder(
+              listenable: reciterService,
+              builder: (context, _) {
+                if (!reciterService.hasActiveTrack) {
+                  return const SizedBox.shrink();
+                }
+                final playing = reciterService.isPlaying;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: (isDark
+                                  ? SakinahColors.darkSurface
+                                  : SakinahColors.lightSurface)
+                              .withValues(alpha: 0.86),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: p.primary.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.graphic_eq_rounded,
+                                size: 18, color: p.primary),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    reciterService.activeTitle ?? 'Recitation',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: p.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    reciterService.activeReciterName ?? '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: p.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: playing
+                                  ? reciterService.pause
+                                  : reciterService.resume,
+                              icon: Icon(
+                                playing
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: p.primary,
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: reciterService.stop,
+                              icon: Icon(Icons.close_rounded,
+                                  color: p.inkMuted, size: 19),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // Liquid Glass-inspired floating bottom navigation bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: (isDark
+                              ? SakinahColors.darkSurface
+                              : SakinahColors.lightSurface)
+                          .withValues(alpha: isDark ? 0.80 : 0.84),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.09)
+                            : p.primary.withValues(alpha: 0.12),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black
+                              .withValues(alpha: isDark ? 0.30 : 0.07),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: List.generate(navItems.length, (i) {
+                        final item = navItems[i];
+                        final selected = i == _index;
+                        return Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => setState(() => _index = i),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? p.primarySoft.withValues(
+                                        alpha: isDark ? 0.85 : 0.92,
+                                      )
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    selected ? item.active : item.icon,
+                                    size: 21,
+                                    color: selected ? p.primary : p.inkMuted,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: selected ? p.primary : p.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
               ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book_rounded),
-                label: s.navLibrary,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.mosque_outlined),
-                selectedIcon: const Icon(Icons.mosque_rounded),
-                label: s.navNamaz,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.radio_button_checked_outlined),
-                selectedIcon: const Icon(Icons.radio_button_checked),
-                label: s.navTasbeeh,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.tune_outlined),
-                selectedIcon: const Icon(Icons.tune_rounded),
-                label: s.navSettings,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
