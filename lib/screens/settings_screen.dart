@@ -458,6 +458,71 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
+              // ── PRAYER & NOTIFICATIONS ───────────────────────────────────
+              const _SectionLabel(label: 'Prayer & Notifications'),
+              _CardBox(
+                child: Column(
+                  children: [
+                    _LinkTile(
+                      icon: Icons.balance_rounded,
+                      title: 'Asr Prayer Method',
+                      subtitle: appState.asrMethod,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: 'Asr Prayer Method',
+                        options: const ['Hanafi', 'Standard (Shafi\'i/Maliki/Hanbali)'],
+                        current: appState.asrMethod,
+                        onSelected: appState.setAsrMethod,
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _LinkTile(
+                      icon: Icons.mosque_outlined,
+                      title: s.madhhabLabel,
+                      subtitle: appState.madhhab.displayName,
+                      onTap: () => _showSimpleChoiceSheet(
+                        context: context,
+                        title: s.madhhabLabel,
+                        options: Madhhab.values.map((m) => m.displayName).toList(),
+                        current: appState.madhhab.displayName,
+                        onSelected: (val) {
+                          final match = Madhhab.values.firstWhere(
+                            (m) => m.displayName == val,
+                            orElse: () => Madhhab.hanafi,
+                          );
+                          appState.setMadhhab(match);
+                        },
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.use24HourClock,
+                      onChanged: appState.setUse24HourClock,
+                      title: Text('24-hour Clock',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.prayerAlertsEnabled,
+                      onChanged: appState.setPrayerAlertsEnabled,
+                      title: Text('Prayer Notifications & Alerts',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                      subtitle: Text('Saved locally for upcoming alert scheduler',
+                          style: TextStyle(fontSize: 11.5, color: p.inkMuted)),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    SwitchListTile(
+                      value: appState.quranRemindersEnabled,
+                      onChanged: appState.setQuranRemindersEnabled,
+                      title: Text('Quranic Reminders',
+                          style: TextStyle(fontSize: 14.5, color: p.ink)),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
               // ── SAKINA PRO CARD ──────────────────────────────────────────
               InkWell(
                 borderRadius: BorderRadius.circular(18),
@@ -572,164 +637,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 22),
 
-              // ── QURAN READING PREFERENCES ────────────────────────────────
-              _SectionLabel(label: 'Quran Reading Preferences'),
-              _CardBox(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(s.arabicFontSize,
-                                  style:
-                                      TextStyle(fontSize: 14.5, color: p.ink)),
-                              const Spacer(),
-                              Text(
-                                '${appState.arabicFontSize.round()}',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: p.gold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Slider(
-                            value: appState.arabicFontSize,
-                            min: 20,
-                            max: 38,
-                            divisions: 18,
-                            onChanged: appState.setArabicFontSize,
-                            onChangeEnd: appState.persistArabicFontSize,
-                          ),
-                          Center(
-                            child: Text(
-                              'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                              style: arabicTextStyle(
-                                fontSize: appState.arabicFontSize,
-                                color: p.ink,
-                                height: 1.7,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.showTransliteration,
-                      onChanged: appState.setShowTransliteration,
-                      title: Text(s.showTransliteration,
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.showTranslation,
-                      onChanged: appState.setShowTranslation,
-                      title: Text(s.showTranslation,
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.beginnerMode,
-                      onChanged: appState.setBeginnerMode,
-                      title: Text(s.beginnerTips,
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 22),
-
-              // ── PRAYER & NOTIFICATIONS ───────────────────────────────────
-              const _SectionLabel(label: 'Prayer & Notifications'),
-              _CardBox(
-                child: Column(
-                  children: [
-                    _LinkTile(
-                      icon: Icons.public_rounded,
-                      title: 'Calculation Method',
-                      subtitle: appState.prayerCalcMethod,
-                      onTap: () => _showSimpleChoiceSheet(
-                        context: context,
-                        title: 'Prayer Calculation Method',
-                        options: const [
-                          'Karachi',
-                          'MWL',
-                          'ISNA',
-                          'Umm al-Qura',
-                          'Egyptian',
-                        ],
-                        current: appState.prayerCalcMethod,
-                        onSelected: appState.setPrayerCalcMethod,
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    _LinkTile(
-                      icon: Icons.balance_rounded,
-                      title: 'Asr Prayer Method',
-                      subtitle: appState.asrMethod,
-                      onTap: () => _showSimpleChoiceSheet(
-                        context: context,
-                        title: 'Asr Prayer Method',
-                        options: const ['Hanafi', 'Standard (Shafi\'i/Maliki/Hanbali)'],
-                        current: appState.asrMethod,
-                        onSelected: appState.setAsrMethod,
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    _LinkTile(
-                      icon: Icons.mosque_outlined,
-                      title: s.madhhabLabel,
-                      subtitle: appState.madhhab.displayName,
-                      onTap: () => _showSimpleChoiceSheet(
-                        context: context,
-                        title: s.madhhabLabel,
-                        options: Madhhab.values.map((m) => m.displayName).toList(),
-                        current: appState.madhhab.displayName,
-                        onSelected: (val) {
-                          final match = Madhhab.values.firstWhere(
-                            (m) => m.displayName == val,
-                            orElse: () => Madhhab.hanafi,
-                          );
-                          appState.setMadhhab(match);
-                        },
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.use24HourClock,
-                      onChanged: appState.setUse24HourClock,
-                      title: Text('24-hour Clock',
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.prayerAlertsEnabled,
-                      onChanged: appState.setPrayerAlertsEnabled,
-                      title: Text('Prayer Notifications & Alerts',
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                      subtitle: Text('Saved locally for upcoming alert scheduler',
-                          style: TextStyle(fontSize: 11.5, color: p.inkMuted)),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    SwitchListTile(
-                      value: appState.quranRemindersEnabled,
-                      onChanged: appState.setQuranRemindersEnabled,
-                      title: Text('Quranic Reminders',
-                          style: TextStyle(fontSize: 14.5, color: p.ink)),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 22),
-
               // ── AUDIO & DOWNLOADS ────────────────────────────────────────
               const _SectionLabel(label: 'Audio & Downloads'),
               _CardBox(
@@ -812,7 +719,7 @@ class SettingsScreen extends StatelessWidget {
                     _LinkTile(
                       icon: Icons.system_update_outlined,
                       title: 'Check for Updates',
-                      subtitle: 'Current: v2.2.0 (Build 13)',
+                      subtitle: 'Current: v2.2.1 (Build 14)',
                       onTap: () => _openExternalUrl(context, _playStoreUrl),
                     ),
                     Divider(height: 1, color: p.border),
@@ -867,7 +774,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Center(
                 child: Text(
-                  'Sakina · v2.2.0 (Build 13)',
+                  'Sakina · v2.2.1 (Build 14)',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
