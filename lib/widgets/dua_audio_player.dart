@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/dua.dart';
-import '../services/reciter_service.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 
