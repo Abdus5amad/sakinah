@@ -70,9 +70,9 @@ jobs:
 
       - name: Re-sign (v1+v2+v3) & verify release APKs
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakina-v2.1.1-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakina-v2.1.1-arm64.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakina-v2.1.1.aab
+          cp build/app/outputs/flutter-apk/app-release.apk Sakina-v2.2.0-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakina-v2.2.0-arm64.apk
+          cp build/app/outputs/bundle/release/app-release.aab Sakina-v2.2.0.aab
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           KEYSTORE="$HOME/.android/debug.keystore"
@@ -84,7 +84,7 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-          for APK in Sakina-v2.1.1-arm64.apk Sakina-v2.1.1-universal.apk; do
+          for APK in Sakina-v2.2.0-arm64.apk Sakina-v2.2.0-universal.apk; do
             echo "=== Signing (v1+v2+v3) & Verifying $APK ==="
             "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "${APK}.aligned"
             mv "${APK}.aligned" "$APK"
@@ -106,44 +106,44 @@ jobs:
       - name: Upload ARM64 APK Artifact (Recommended)
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.1.1-arm64-apk
-          path: Sakina-v2.1.1-arm64.apk
+          name: Sakina-v2.2.0-arm64-apk
+          path: Sakina-v2.2.0-arm64.apk
           if-no-files-found: error
 
       - name: Upload Universal APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.1.1-universal-apk
-          path: Sakina-v2.1.1-universal.apk
+          name: Sakina-v2.2.0-universal-apk
+          path: Sakina-v2.2.0-universal.apk
           if-no-files-found: error
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.1.1-aab
-          path: Sakina-v2.1.1.aab
+          name: Sakina-v2.2.0-aab
+          path: Sakina-v2.2.0.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.1.1
-          name: Sakina v2.1.1 (Seamless Edge-to-Edge Bottom Nav Fix)
+          tag_name: v2.2.0
+          name: Sakina v2.2.0 (Complete Settings · Pro Billing · Telegram)
           body: |
-            ## Sakina v2.1.1
+            ## Sakina v2.2.0
 
-            ### Bottom Navigation UI Root-Cause Fix
-            - Enabled Android `SystemUiMode.edgeToEdge` with transparent system navigation bar, zero divider, and `systemNavigationBarContrastEnforced: false` inside `lib/main.dart`.
-            - Removed the hardcoded `bottom: 78` padding gap and `extendBody: true` double-inset mismatch in `MainShell`.
-            - Wrapped child screens in `MediaQuery.removePadding(removeBottom: true)` so no screen double-pads the gesture bar.
-            - Bottom navigation bar now blends seamlessly edge-to-edge into both **Parchment** and **Emerald Night** themes across Home, Library, Namaz, Tasbeeh, and Settings on gesture and 3-button Android navigation.
+            ### What's New
+            - **Complete Settings Dashboard:** Organized grouped cards with muted gold headings across Appearance, App Language, Large Text Mode, Quran Reading Preferences, Calculation & Asr Method, 24-hour Clock, Prayer/Quranic Reminders, Recitation Audio Quality, My Downloads & Clear Temporary Cache, and Reset Settings to Defaults.
+            - **Sakina Pro (Real Google Play Billing):** `in_app_purchase` integration with real purchase verification & restore purchases (no fake unlock buttons).
+            - **AdMob-Ready Slots:** Configurable `AdBannerSlot` component (never displays dummy ads; never renders for Pro users).
+            - **Telegram & Share:** Contact Support (`@Abdus70047` · `https://t.me/Abdus70047`), configurable Telegram Channel URL, native **Share Sakina**, Check for Updates, Report a Bug, and Request a Feature.
 
             ### Downloads
-            - **`Sakina-v2.1.1-arm64.apk`** — Direct Android installer (recommended)
-            - **`Sakina-v2.1.1-universal.apk`** — Universal APK for older 32-bit phones
-            - **`Sakina-v2.1.1.aab`** — Google Play Store App Bundle
+            - **`Sakina-v2.2.0-arm64.apk`** — Direct Android installer (recommended)
+            - **`Sakina-v2.2.0-universal.apk`** — Universal APK for older 32-bit phones
+            - **`Sakina-v2.2.0.aab`** — Google Play Store App Bundle
           files: |
-            Sakina-v2.1.1-arm64.apk
-            Sakina-v2.1.1-universal.apk
-            Sakina-v2.1.1.aab
+            Sakina-v2.2.0-arm64.apk
+            Sakina-v2.2.0-universal.apk
+            Sakina-v2.2.0.aab
           make_latest: true
