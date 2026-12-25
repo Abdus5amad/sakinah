@@ -53,6 +53,28 @@ jobs:
           rm -rf test
           rm -rf /tmp/sakinah_backup
 
+      - name: Configure release signing keystore from GitHub Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Configuring permanent release signing keystore..."
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/sakina-release.jks
+            cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=sakina-release.jks
+          EOF
+            echo "USE_RELEASE_KEY=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Release signing secrets not set; falling back to debug keystore."
+            echo "USE_RELEASE_KEY=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -69,19 +91,35 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Re-sign (v1+v2+v3) & verify release APKs
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk Sakina-v2.2.2-universal.apk
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakina-v2.2.2-arm64.apk
           cp build/app/outputs/bundle/release/app-release.aab Sakina-v2.2.2.aab
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          KEYSTORE="$HOME/.android/debug.keystore"
-          if [ ! -f "$KEYSTORE" ]; then
-            mkdir -p "$HOME/.android"
-            keytool -genkey -v -keystore "$KEYSTORE" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          if [ "$USE_RELEASE_KEY" = "true" ] && [ -f "android/app/sakina-release.jks" ]; then
+            KEYSTORE="android/app/sakina-release.jks"
+            SIGN_ALIAS="$KEY_ALIAS"
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            KEY_PASS="$KEY_PASSWORD"
+            echo "=== Signing with permanent release keystore (alias: $SIGN_ALIAS) ==="
+          else
+            KEYSTORE="$HOME/.android/debug.keystore"
+            SIGN_ALIAS="androiddebugkey"
+            STORE_PASS="android"
+            KEY_PASS="android"
+            if [ ! -f "$KEYSTORE" ]; then
+              mkdir -p "$HOME/.android"
+              keytool -genkey -v -keystore "$KEYSTORE" \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "=== Signing with debug keystore ==="
           fi
 
           for APK in Sakina-v2.2.2-arm64.apk Sakina-v2.2.2-universal.apk; do
@@ -90,9 +128,9 @@ jobs:
             mv "${APK}.aligned" "$APK"
             "$BUILD_TOOLS/apksigner" sign \
               --ks "$KEYSTORE" \
-              --ks-key-alias androiddebugkey \
-              --ks-pass pass:android \
-              --key-pass pass:android \
+              --ks-key-alias "$SIGN_ALIAS" \
+              --ks-pass "pass:$STORE_PASS" \
+              --key-pass "pass:$KEY_PASS" \
               --v1-signing-enabled true \
               --v2-signing-enabled true \
               --v3-signing-enabled true \
@@ -102,6 +140,10 @@ jobs:
             "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 10
             ls -lh "$APK"
           done
+
+      - name: Cleanup temporary signing files
+        if: always()
+        run: rm -f android/app/sakina-release.jks android/key.properties
 
       - name: Upload ARM64 APK Artifact (Recommended)
         uses: actions/upload-artifact@v4
@@ -130,12 +172,11 @@ jobs:
           tag_name: v2.2.2
           name: Sakina v2.2.2 (Build Fix & Smoother UI)
           body: |
-            ## Sakina v2.2.1
+            ## Sakina v2.2.2
 
             ### Fixes & Smoothness Improvements
-            - **Fixed `v2.2.0` Build Failure:** Restored missing `in_app_purchase: ^3.2.0` dependency in `pubspec.yaml` required by `pro_screen.dart`, `billing_service.dart`, and `pro_billing_service.dart` (resolves all 27 Dart compile errors).
-            - **Smoother UI & Scrolling:** Removed unnecessary GPU `BackdropFilter` blur pass from the opaque edge-to-edge bottom navigation bar in `MainShell`, reducing frame cost on mid-range Android devices.
-            - **Preserved Everything:** CONNECT & SHARE section, edge-to-edge bottom nav fix, 106+ Duas, real Qari audio, Namaz/Wudu/Ghusl/Jumu'ah/Eid/Janazah guides, Tasbeeh, and Widget.
+            - **Signed with Permanent Release Key:** APKs and Play Store AAB are now signed with the dedicated Sakina release keystore stored in GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) so future updates install cleanly over previous versions.
+            - **Dead Code & Bug Cleanup:** Removed duplicate `pro_billing_service.dart`, unused imports, and dead `GeometricMotif` classes; hardened `BillingService` and `AppState` `isPro` propagation; zero analyzer warnings/errors.
 
             ### Downloads
             - **`Sakina-v2.2.2-arm64.apk`** — Direct Android installer (recommended)
