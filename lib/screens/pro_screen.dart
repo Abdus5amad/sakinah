@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 
-/// Sakina Pro screen backed strictly by real Google Play Billing.
-/// Never unlocks Pro without a verified Google Play purchase or restore.
 class ProScreen extends StatelessWidget {
   final AppState appState;
 
@@ -14,7 +12,7 @@ class ProScreen extends StatelessWidget {
     final billing = appState.billingService;
 
     return ListenableBuilder(
-      listenable: billing,
+      listenable: Listenable.merge([appState, billing]),
       builder: (context, _) {
         final p = context.palette;
 
@@ -48,52 +46,54 @@ class ProScreen extends StatelessWidget {
                             color: Colors.white,
                           ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'All essential Islamic learning features remain free for everyone. Pro removes future ads and supports ongoing development.',
+                    const SizedBox(height: 6),
+                    Text(
+                      'All essential Duas, Salah, Wudu, Ghusl & Tasbeeh stay free forever. Pro removes future ads and supports ongoing improvements.',
                       style: TextStyle(
                         fontSize: 13.5,
                         height: 1.5,
-                        color: Color(0xD9FFFFFF),
+                        color: Colors.white.withValues(alpha: 0.85),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              _BenefitRow(
+              const SizedBox(height: 18),
+              _FeatureRow(
                 icon: Icons.block_rounded,
                 title: 'Completely Ad-Free',
                 subtitle: 'Zero banners or promotional interruptions.',
               ),
-              _BenefitRow(
+              _FeatureRow(
                 icon: Icons.palette_outlined,
-                title: 'Premium Themes & Polish',
-                subtitle: 'Refined Parchment & Emerald Night styling.',
+                title: 'Premium Themes & Customization',
+                subtitle: 'Refined Parchment & Emerald Night refinements.',
               ),
-              _BenefitRow(
-                icon: Icons.favorite_outline_rounded,
-                title: 'Support Islamic Learning',
-                subtitle: 'Helps maintain authentic content and audio.',
+              _FeatureRow(
+                icon: Icons.verified_outlined,
+                title: 'Verified Google Play Billing',
+                subtitle: 'No fake unlocks — verified directly by Play Store.',
               ),
               const SizedBox(height: 20),
 
-              if (billing.isLoading)
+              if (billing.loading)
                 const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(20),
+                    padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(),
                   ),
                 )
               else if (billing.products.isNotEmpty)
                 ...billing.products.map(
-                  (product) => Padding(
+                  (prod) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FilledButton(
-                      onPressed: () => billing.buy(product),
+                      onPressed: () => billing.buyProduct(prod),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
-                            vertical: 15, horizontal: 18),
+                          horizontal: 18,
+                          vertical: 15,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -102,46 +102,46 @@ class ProScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              product.title,
+                              prod.title,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w600, fontSize: 14.5),
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           Text(
-                            product.price,
+                            prod.price,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 15),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
                 )
-              else if (billing.statusMessage != null)
+              else
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: p.surfaceMuted,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: p.border),
                   ),
                   child: Text(
-                    billing.statusMessage!,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: p.inkMuted,
-                      height: 1.5,
-                    ),
+                    billing.statusMessage ??
+                        'Subscription plans will appear here once configured in Google Play Console.',
+                    style: TextStyle(fontSize: 13, color: p.inkMuted, height: 1.5),
                   ),
                 ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: billing.restorePurchases,
                 icon: const Icon(Icons.restore_rounded, size: 18),
                 label: const Text('Restore Purchases'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: p.primary,
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -156,12 +156,12 @@ class ProScreen extends StatelessWidget {
   }
 }
 
-class _BenefitRow extends StatelessWidget {
+class _FeatureRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
 
-  const _BenefitRow({
+  const _FeatureRow({
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -171,39 +171,39 @@ class _BenefitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: p.primarySoft,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, color: p.primary, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: p.ink,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: p.gold, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
                   ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                ),
-              ],
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 12, color: p.inkMuted),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
