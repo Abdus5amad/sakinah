@@ -37,7 +37,7 @@ class AppState extends ChangeNotifier {
   static const String telegramSupportUrl = 'https://t.me/Abdus70047';
   static const String telegramSupportHandle = '@Abdus70047';
   static const String playStoreUrl =
-      'https://play.google.com/store/apps/details?id=com.abdussamad.sakinah';
+      'https://play.google.com/store/apps/details?id=com.bootscreen.sakinah';
 
   SharedPreferences? _prefs;
   final ReciterService reciterService = ReciterService();
