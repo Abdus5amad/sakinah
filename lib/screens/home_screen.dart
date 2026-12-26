@@ -18,13 +18,24 @@ class HomeScreen extends StatelessWidget {
   final AppState appState;
   final void Function([String? query]) onOpenSearch;
   final VoidCallback onOpenDrawer;
+  final VoidCallback? onOpenTasbeeh;
+  final VoidCallback? onOpenSaved;
 
   const HomeScreen({
     super.key,
     required this.appState,
     required this.onOpenSearch,
     required this.onOpenDrawer,
+    this.onOpenTasbeeh,
+    this.onOpenSaved,
   });
+
+  DuaCategory? _catById(String id) {
+    for (final c in kDuaCategories) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
 
   static const _quickOccasions = [
     ('Eating', Icons.restaurant_outlined),
@@ -197,14 +208,117 @@ class HomeScreen extends StatelessWidget {
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-              // Prayer Times Card (all 5 daily prayers + countdown)
+              // Prayer Times Card (compact supporting feature)
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                 sliver: SliverToBoxAdapter(
                   child: HomePrayerCard(
                     language: lang,
                     asrHanafi: appState.asrHanafi,
                     use24HourClock: appState.use24HourClock,
+                  ),
+                ),
+              ),
+
+              // Quick Actions — compact 3-column grid immediately below Prayer Times
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          'Quick Actions',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      GridView.count(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                        childAspectRatio: 1.08,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          _QuickActionTile(
+                            icon: Icons.wb_twilight_rounded,
+                            label: 'Morning\nAdhkar',
+                            onTap: () {
+                              final cat = _catById('morning');
+                              if (cat == null) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CategoryDuasScreen(
+                                    appState: appState,
+                                    category: cat,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          _QuickActionTile(
+                            icon: Icons.nights_stay_outlined,
+                            label: 'Evening\nAdhkar',
+                            onTap: () {
+                              final cat = _catById('evening');
+                              if (cat == null) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CategoryDuasScreen(
+                                    appState: appState,
+                                    category: cat,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          _QuickActionTile(
+                            icon: Icons.bedtime_outlined,
+                            label: 'Night &\nSleep',
+                            onTap: () {
+                              final cat = _catById('sleep');
+                              if (cat == null) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CategoryDuasScreen(
+                                    appState: appState,
+                                    category: cat,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          _QuickActionTile(
+                            icon: Icons.radio_button_checked_rounded,
+                            label: 'Tasbih',
+                            onTap: () => onOpenTasbeeh?.call(),
+                          ),
+                          _QuickActionTile(
+                            icon: Icons.menu_book_outlined,
+                            label: 'Quranic\nDuas',
+                            onTap: () {
+                              final cat = _catById('quranic');
+                              if (cat == null) return;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CategoryDuasScreen(
+                                    appState: appState,
+                                    category: cat,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          _QuickActionTile(
+                            icon: Icons.bookmark_outline_rounded,
+                            label: 'Saved\nDuas',
+                            onTap: () => onOpenSaved?.call(),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -302,16 +416,16 @@ class HomeScreen extends StatelessWidget {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 44,
+                  height: 40,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
                     itemCount: featured.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    separatorBuilder: (_, __) => const SizedBox(width: 7),
                     itemBuilder: (context, index) {
                       final cat = featured[index];
                       return InkWell(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(20),
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -323,22 +437,24 @@ class HomeScreen extends StatelessWidget {
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: 11),
                           decoration: BoxDecoration(
                             color: p.primarySoft,
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: p.primary.withValues(alpha: 0.14),
                             ),
                           ),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Icon(cat.icon, size: 17, color: p.primary),
-                              const SizedBox(width: 7),
+                              Icon(cat.icon, size: 15.5, color: p.primary),
+                              const SizedBox(width: 5),
                               Text(
                                 cat.name.of(lang),
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                   color: p.primary,
                                 ),
@@ -1024,6 +1140,67 @@ class _CategoryTile extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return Material(
+      color: p.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.border, width: 0.8),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: p.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: p.primary),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.2,
+                  height: 1.18,
+                  fontWeight: FontWeight.w600,
+                  color: p.ink,
+                ),
               ),
             ],
           ),
