@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../data/categories_data.dart';
 import '../data/duas_data.dart';
 import '../data/salah_data.dart';
@@ -7,6 +9,7 @@ import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/home_prayer_card.dart';
+import '../widgets/sakinah_dialogs.dart';
 import 'category_duas_screen.dart';
 import 'dua_detail_screen.dart';
 import 'salah_guide_screen.dart';
@@ -14,11 +17,13 @@ import 'salah_guide_screen.dart';
 class HomeScreen extends StatelessWidget {
   final AppState appState;
   final void Function([String? query]) onOpenSearch;
+  final VoidCallback onOpenDrawer;
 
   const HomeScreen({
     super.key,
     required this.appState,
     required this.onOpenSearch,
+    required this.onOpenDrawer,
   });
 
   static const _quickOccasions = [
@@ -59,11 +64,12 @@ class HomeScreen extends StatelessWidget {
         final wuduDone = appState.completedCountFor(kWuduSteps);
 
         return SafeArea(
+          bottom: false,
           child: CustomScrollView(
             slivers: [
-              // Header (top-right circular logo removed per request)
+              // Header: Greeting on start, hamburger menu button on end
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+                padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
                 sliver: SliverToBoxAdapter(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -89,25 +95,21 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => appState.toggleNightMode(context),
-                        tooltip: Theme.of(context).brightness == Brightness.dark
-                            ? s.themeLight
-                            : s.themeDark,
-                        style: IconButton.styleFrom(
-                          backgroundColor: p.surface,
+                      const SizedBox(width: 8),
+                      Material(
+                        color: p.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                           side: BorderSide(color: p.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          padding: const EdgeInsets.all(10),
                         ),
-                        icon: Icon(
-                          Theme.of(context).brightness == Brightness.dark
-                              ? Icons.wb_sunny_outlined
-                              : Icons.nights_stay_outlined,
-                          size: 20,
-                          color: p.gold,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: onOpenDrawer,
+                          child: const SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Icon(Icons.menu_rounded, size: 23),
+                          ),
                         ),
                       ),
                     ],
@@ -212,6 +214,7 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverToBoxAdapter(
                   child: _DailyDuaCard(
+                    appState: appState,
                     dua: dailyDua,
                     lang: lang,
                     strings: s,
@@ -373,7 +376,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 116),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -445,105 +448,173 @@ class _DailyDhikrCard extends StatelessWidget {
       _ => 'DAILY DHIKR',
     };
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onOpen,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: playing ? p.primary : p.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.3,
-                    color: p.gold,
-                  ),
-                ),
-                const Spacer(),
-                Material(
-                  color: playing ? p.primary : p.primarySoft,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => reciterService.togglePlay(
-                      surah: dua.quranSurah!,
-                      ayah: dua.quranAyah!,
-                      reciter: appState.reciter,
-                      title: dua.title.of(lang),
+    final bookmarked = appState.isBookmarked(dua.id);
+    final s = AppStrings(lang);
+
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: playing ? p.primary : p.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.3,
+                      color: p.gold,
                     ),
-                    child: SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: loading
-                          ? Padding(
-                              padding: const EdgeInsets.all(9),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: p.primary,
+                  ),
+                  const Spacer(),
+                  Material(
+                    color: playing ? p.primary : p.primarySoft,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => reciterService.togglePlay(
+                        surah: dua.quranSurah!,
+                        ayah: dua.quranAyah!,
+                        reciter: appState.reciter,
+                        title: dua.title.of(lang),
+                      ),
+                      child: SizedBox(
+                        width: 38,
+                        height: 38,
+                        child: loading
+                            ? Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: p.primary,
+                                ),
+                              )
+                            : Icon(
+                                playing
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                size: 20,
+                                color: playing
+                                    ? Theme.of(context).colorScheme.onPrimary
+                                    : p.primary,
                               ),
-                            )
-                          : Icon(
-                              playing
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 20,
-                              color: playing
-                                  ? Theme.of(context).colorScheme.onPrimary
-                                  : p.primary,
-                            ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    dua.arabic,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: arabicTextStyle(
+                      fontSize: 21,
+                      color: p.ink,
+                      height: 1.85,
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: SizedBox(
-                width: double.infinity,
-                child: Text(
-                  dua.arabic,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: arabicTextStyle(
-                    fontSize: 21,
-                    color: p.ink,
-                    height: 1.85,
-                  ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                dua.translation.of(lang),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: p.inkMuted,
+                  height: 1.45,
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              dua.translation.of(lang),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                color: p.inkMuted,
-                height: 1.45,
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${dua.reference} · ${appState.reciter.shortName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: p.gold,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: s.saved,
+                    onPressed: () => appState.toggleBookmark(dua.id),
+                    icon: Icon(
+                      bookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 19,
+                      color: bookmarked ? p.gold : p.inkMuted,
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Copy',
+                    onPressed: () {
+                      Clipboard.setData(
+                        ClipboardData(
+                          text: formatDuaForShare(
+                            dua: dua,
+                            lang: lang,
+                            includeTransliteration:
+                                appState.showTransliteration,
+                            includeAttribution: false,
+                          ),
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.copied)),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      size: 18,
+                      color: p.inkMuted,
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Share',
+                    onPressed: () {
+                      Share.share(
+                        formatDuaForShare(
+                          dua: dua,
+                          lang: lang,
+                          includeTransliteration: appState.showTransliteration,
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.ios_share_rounded,
+                      size: 18,
+                      color: p.inkMuted,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${dua.reference} · ${appState.reciter.shortName}',
-              style: TextStyle(
-                fontSize: 11,
-                color: p.gold,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -716,12 +787,14 @@ class _ProgressMiniTile extends StatelessWidget {
 }
 
 class _DailyDuaCard extends StatelessWidget {
+  final AppState appState;
   final DuaItem dua;
   final AppLanguage lang;
   final AppStrings strings;
   final VoidCallback onTap;
 
   const _DailyDuaCard({
+    required this.appState,
     required this.dua,
     required this.lang,
     required this.strings,
@@ -734,70 +807,81 @@ class _DailyDuaCard extends StatelessWidget {
     final bg = isDark ? SakinahColors.darkSurface : SakinahColors.lightPrimary;
     final ink = isDark ? SakinahColors.darkInk : SakinahColors.lightSurface;
     final accent = SakinahColors.darkGold;
+    final bookmarked = appState.isBookmarked(dua.id);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(20),
-          border: isDark ? Border.all(color: SakinahColors.darkBorder) : null,
-        ),
-        clipBehavior: Clip.antiAlias,
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: isDark
+            ? const BorderSide(color: SakinahColors.darkBorder)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Text(
-                    strings.duaOfTheDay,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.5,
-                      color: accent,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Row(
+                  children: [
+                    Text(
+                      strings.duaOfTheDay,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
+                        color: accent,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 18,
-                    color: ink.withValues(alpha: 0.78),
-                  ),
-                ],
+                    const Spacer(),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: ink.withValues(alpha: 0.78),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    dua.arabic,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: arabicTextStyle(
-                      fontSize: 22,
-                      color: ink,
-                      height: 1.85,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      dua.arabic,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: arabicTextStyle(
+                        fontSize: 22,
+                        color: ink,
+                        height: 1.85,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
-                dua.translation.of(lang),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: ink.withValues(alpha: 0.8),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Text(
+                  dua.translation.of(lang),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: ink.withValues(alpha: 0.82),
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
@@ -805,19 +889,66 @@ class _DailyDuaCard extends StatelessWidget {
                       dua.reference,
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: accent.withValues(alpha: 0.92),
+                        color: accent.withValues(alpha: 0.94),
                         fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    strings.readDua,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: ink,
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: strings.saved,
+                    onPressed: () => appState.toggleBookmark(dua.id),
+                    icon: Icon(
+                      bookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 19,
+                      color: bookmarked ? accent : ink.withValues(alpha: 0.78),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Copy',
+                    onPressed: () {
+                      Clipboard.setData(
+                        ClipboardData(
+                          text: formatDuaForShare(
+                            dua: dua,
+                            lang: lang,
+                            includeTransliteration:
+                                appState.showTransliteration,
+                            includeAttribution: false,
+                          ),
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(strings.copied)),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      size: 18,
+                      color: ink.withValues(alpha: 0.78),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Share',
+                    onPressed: () {
+                      Share.share(
+                        formatDuaForShare(
+                          dua: dua,
+                          lang: lang,
+                          includeTransliteration: appState.showTransliteration,
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.ios_share_rounded,
+                      size: 18,
+                      color: ink.withValues(alpha: 0.78),
                     ),
                   ),
                 ],
@@ -847,53 +978,55 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: p.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: p.primarySoft,
-                borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: p.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: p.primarySoft,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(category.icon, size: 19, color: p.primary),
               ),
-              child: Icon(category.icon, size: 19, color: p.primary),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  category.name.of(lang),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: p.ink,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category.name.of(lang),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  countLabel,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: p.inkMuted,
+                  const SizedBox(height: 2),
+                  Text(
+                    countLabel,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: p.inkMuted,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
