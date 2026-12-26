@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import '../widgets/sakinah_dialogs.dart';
 
 class InfoSection {
   final String heading;
@@ -27,7 +29,12 @@ class InfoPageScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          MediaQuery.paddingOf(context).bottom + 28,
+        ),
         children: [
           Text(
             subtitle,
@@ -73,6 +80,8 @@ class InfoPageScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          const SakinahBrandFooter(),
         ],
       ),
     );
@@ -174,7 +183,7 @@ InfoPageScreen buildContactPage() {
       InfoSection(
         heading: 'Accuracy First',
         body:
-            'If you spot any typo in Arabic text, transliteration, translation, or Hadith reference, please note your app version (Sakina v2.0.0), Android version, and the exact Dua or Salah step so it can be verified and corrected.',
+            'If you spot any typo in Arabic text, transliteration, translation, or Hadith reference, please note your app version (Sakinah v${AppState.appVersion}), Android version, and the exact Dua or Salah step so it can be verified and corrected.',
       ),
       InfoSection(
         heading: 'Feedback & Support',
