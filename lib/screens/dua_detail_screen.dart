@@ -234,6 +234,9 @@ class _DuaDetailScreenState extends State<DuaDetailScreen> {
                 ),
               ],
 
+              const SizedBox(height: 14),
+              _AboutDuaCard(dua: widget.dua),
+
               if (widget.dua.repeatCount > 1) ...[
                 const SizedBox(height: 24),
                 Center(
@@ -290,6 +293,146 @@ class _DuaDetailScreenState extends State<DuaDetailScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _AboutDuaCard extends StatelessWidget {
+  final DuaItem dua;
+
+  const _AboutDuaCard({required this.dua});
+
+  (String about, String whenToRecite) _contextForCategory(String categoryId) {
+    switch (categoryId) {
+      case 'morning':
+        return (
+          'Part of the daily morning remembrance (Adhkar) for gratitude, protection, and beginning the day remembering Allah.',
+          'Recited after Fajr prayer until sunrise.',
+        );
+      case 'evening':
+        return (
+          'Part of the daily evening remembrance (Adhkar) seeking tranquility and Allah\'s protection through the night.',
+          'Recited after Asr prayer until Maghrib or shortly after.',
+        );
+      case 'sleep':
+        return (
+          'A prophetic supplication entrusting oneself to Allah before rest or upon waking.',
+          'Recited before going to sleep or when waking up.',
+        );
+      case 'quranic':
+        return (
+          'A direct supplication revealed in the Noble Quran.',
+          'May be recited anytime, in personal dua, or after obligatory prayers.',
+        );
+      case 'eating':
+        return (
+          'Remembrance tied to meals and drink, acknowledging Allah as the Provider.',
+          'Recited at the start of, during, or after eating and drinking.',
+        );
+      case 'study':
+        return (
+          'A supplication asking Allah for beneficial knowledge, understanding, and ease.',
+          'Recited before studying, writing, reading, or beginning an exam.',
+        );
+      case 'home':
+        return (
+          'Daily remembrance inviting blessing (barakah) and peace inside the home.',
+          'Recited when entering or leaving your home.',
+        );
+      case 'masjid':
+        return (
+          'Etiquette and remembrance honoring the house of Allah.',
+          'Recited when entering or leaving the masjid.',
+        );
+      case 'travel':
+        return (
+          'A supplication seeking safety, ease, and barakah during a journey.',
+          'Recited when setting out on travel or returning home.',
+        );
+      case 'family':
+        return (
+          'A supplication for mercy, guidance, and well-being for parents, spouse, and children.',
+          'May be recited anytime, especially after daily prayers.',
+        );
+      case 'forgiveness':
+        return (
+          'A supplication seeking Allah\'s forgiveness (Istighfar) and mercy.',
+          'May be recited sincerely at any time of day or night.',
+        );
+      case 'protection':
+        return (
+          'A supplication seeking refuge in Allah from harm, anxiety, and difficulty.',
+          'Recited during times of worry, morning/evening, or whenever seeking refuge.',
+        );
+      case 'weather':
+        return (
+          'Remembrance connected to changes in weather such as rain, wind, or thunder.',
+          'Recited when observing rain, wind, or natural signs.',
+        );
+      case 'gratitude':
+        return (
+          'Words of praise and thankfulness acknowledging Allah\'s favors.',
+          'Recited when experiencing blessings, relief, or good news.',
+        );
+      case 'funeral':
+        return (
+          'A supplication for mercy, healing, patience, or praying for the deceased.',
+          'Recited when visiting the sick, hearing sad news, or during Janazah.',
+        );
+      default:
+        return (
+          'An authentic Islamic remembrance to keep the heart connected to Allah.',
+          'May be recited whenever needed.',
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final (about, when) = _contextForCategory(dua.categoryId);
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.border, width: 0.7),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ABOUT THIS DUA',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.3,
+              color: p.gold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            about,
+            style: TextStyle(fontSize: 13.5, height: 1.55, color: p.ink),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'WHEN TO RECITE',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.3,
+              color: p.inkMuted,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            dua.repeatCount > 1 ? '$when · Repeat ${dua.repeatCount}×.' : when,
+            style: TextStyle(fontSize: 13.5, height: 1.5, color: p.ink),
+          ),
+        ],
+      ),
     );
   }
 }
