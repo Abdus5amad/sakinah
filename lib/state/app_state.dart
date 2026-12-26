@@ -34,7 +34,7 @@ class AppState extends ChangeNotifier {
   static const _kTasbeehToday = 'tasbeeh_today_total';
   static const _kTasbeehDate = 'tasbeeh_today_date';
 
-  static const String appVersion = '2.7.0';
+  static const String appVersion = '2.8.0';
   static const String telegramSupportUrl = 'https://t.me/Abdus70047';
   static const String telegramSupportHandle = '@Abdus70047';
   static const String telegramCommunityUrl = 'https://t.me/BootScreenLabsChat';
