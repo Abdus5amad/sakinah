@@ -122,10 +122,11 @@ class _MainShellState extends State<MainShell> {
           16,
           bottomInset > 0 ? bottomInset + 8 : 14,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: RepaintBoundary(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: p.glassFill,
@@ -287,6 +288,7 @@ class _MainShellState extends State<MainShell> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
