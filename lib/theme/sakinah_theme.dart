@@ -244,12 +244,14 @@ TextStyle arabicTextStyle({
   required double fontSize,
   required Color color,
   FontWeight fontWeight = FontWeight.w500,
-  double height = 2.0,
+  double height = 2.15,
 }) {
   return GoogleFonts.amiri(
     fontSize: fontSize,
     color: color,
     fontWeight: fontWeight,
     height: height,
+    wordSpacing: 1.4,
+    letterSpacing: 0,
   );
 }
