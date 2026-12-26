@@ -131,60 +131,147 @@ void showLanguagePickerSheet(BuildContext context, AppState appState) {
   );
 }
 
-/// Shared bottom sheet for choosing the Madhhab / Fiqqh preference.
+/// Shared bottom sheet for choosing the Fiqh / Madhhab preference.
 void showMadhhabPickerSheet(BuildContext context, AppState appState) {
   final p = context.palette;
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: p.surface,
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SheetHandle(color: p.border),
-              const SizedBox(height: 16),
-              Text(
-                'Madhhab (School of Thought)',
-                style: Theme.of(context).textTheme.titleLarge,
+      Widget buildOption(Madhhab m) {
+        final selected = appState.madhhab == m;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Material(
+            color: selected ? p.primarySoft : p.surfaceMuted,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                appState.setMadhhab(m);
+                Navigator.of(ctx).pop();
+              },
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected ? p.primary : p.border,
+                    width: selected ? 1.2 : 0.8,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: selected ? p.primary : p.inkMuted,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.displayName,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight:
+                                  selected ? FontWeight.w700 : FontWeight.w600,
+                              color: selected ? p.primary : p.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            m.description,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.38,
+                              color: p.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              ...Madhhab.values.map((m) {
-                final selected = appState.madhhab == m;
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+
+      Widget buildSectionLabel(String text) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+          child: Text(
+            text.toUpperCase(),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: p.gold,
+            ),
+          ),
+        );
+      }
+
+      return SafeArea(
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.78,
+          minChildSize: 0.5,
+          maxChildSize: 0.92,
+          builder: (_, scrollController) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SheetHandle(color: p.border),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Fiqh Preference',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  leading: Icon(
-                    Icons.balance_rounded,
-                    color: selected ? p.primary : p.inkMuted,
-                  ),
-                  title: Text(
-                    m.displayName,
+                  const SizedBox(height: 3),
+                  Text(
+                    'Used for relevant guidance notes. Asr calculation stays independently configurable in Settings.',
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected ? p.primary : p.ink,
+                      fontSize: 12.2,
+                      color: p.inkMuted,
+                      height: 1.38,
                     ),
                   ),
-                  trailing: selected
-                      ? Icon(Icons.check_circle_rounded, color: p.primary)
-                      : null,
-                  onTap: () {
-                    appState.setMadhhab(m);
-                    Navigator.of(ctx).pop();
-                  },
-                );
-              }),
-            ],
-          ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollController,
+                      children: [
+                        buildSectionLabel('Classical Sunni Madhhabs'),
+                        ...MadhhabMeta.classicalSunni.map(buildOption),
+                        buildSectionLabel('Additional Approaches & Traditions'),
+                        ...MadhhabMeta.additionalApproaches.map(buildOption),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
     },
