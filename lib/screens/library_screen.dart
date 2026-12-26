@@ -10,11 +10,13 @@ import 'dua_detail_screen.dart';
 class LibraryScreen extends StatefulWidget {
   final AppState appState;
   final ValueNotifier<String?>? searchTrigger;
+  final ValueNotifier<bool>? savedTrigger;
 
   const LibraryScreen({
     super.key,
     required this.appState,
     this.searchTrigger,
+    this.savedTrigger,
   });
 
   @override
@@ -31,6 +33,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void initState() {
     super.initState();
     widget.searchTrigger?.addListener(_onSearchTrigger);
+    widget.savedTrigger?.addListener(_onSavedTrigger);
   }
 
   void _onSearchTrigger() {
@@ -46,9 +49,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  void _onSavedTrigger() {
+    if (widget.savedTrigger?.value == true && mounted) {
+      _searchController.clear();
+      setState(() {
+        _query = '';
+        _selectedCategoryId = null;
+        _savedOnly = true;
+      });
+      widget.savedTrigger?.value = false;
+    }
+  }
+
   @override
   void dispose() {
     widget.searchTrigger?.removeListener(_onSearchTrigger);
+    widget.savedTrigger?.removeListener(_onSavedTrigger);
     _searchController.dispose();
     super.dispose();
   }
