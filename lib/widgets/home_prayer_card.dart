@@ -211,12 +211,12 @@ class _HomePrayerCardState extends State<HomePrayerCard> {
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 headerLabel,
@@ -227,20 +227,24 @@ class _HomePrayerCardState extends State<HomePrayerCard> {
                   color: p.gold,
                 ),
               ),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: p.primarySoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$nextInLabel: ${nextPrayer.name.of(lang)} · ${_formatCountdown(remaining)}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: p.primary,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: p.primarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$nextInLabel: ${nextPrayer.name.of(lang)} · ${_formatCountdown(remaining)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: p.primary,
+                    ),
                   ),
                 ),
               ),
