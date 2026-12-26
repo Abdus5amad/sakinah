@@ -24,18 +24,30 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
   final ValueNotifier<String?> _librarySearchTrigger =
       ValueNotifier<String?>(null);
+  final ValueNotifier<bool> _librarySavedTrigger = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _librarySearchTrigger.dispose();
+    _librarySavedTrigger.dispose();
     super.dispose();
   }
 
   void _openLibrarySearch([String? initialQuery]) {
+    _librarySavedTrigger.value = false;
     if (initialQuery != null && initialQuery.isNotEmpty) {
       _librarySearchTrigger.value = initialQuery;
     }
     setState(() => _index = 1);
+  }
+
+  void _openSavedDuas() {
+    _librarySavedTrigger.value = true;
+    setState(() => _index = 1);
+  }
+
+  void _openTasbeeh() {
+    setState(() => _index = 3);
   }
 
   @override
@@ -51,10 +63,13 @@ class _MainShellState extends State<MainShell> {
         appState: widget.appState,
         onOpenSearch: _openLibrarySearch,
         onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
+        onOpenTasbeeh: _openTasbeeh,
+        onOpenSaved: _openSavedDuas,
       ),
       LibraryScreen(
         appState: widget.appState,
         searchTrigger: _librarySearchTrigger,
+        savedTrigger: _librarySavedTrigger,
       ),
       LearnScreen(appState: widget.appState),
       TasbeehScreen(appState: widget.appState),
