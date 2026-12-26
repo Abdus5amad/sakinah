@@ -14,12 +14,16 @@ class InfoPageScreen extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<InfoSection> sections;
+  final String? externalUrl;
+  final String? externalUrlLabel;
 
   const InfoPageScreen({
     super.key,
     required this.title,
     required this.subtitle,
     required this.sections,
+    this.externalUrl,
+    this.externalUrlLabel,
   });
 
   @override
@@ -80,7 +84,24 @@ class InfoPageScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          if (externalUrl != null) ...[
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: () => openExternalUrl(context, externalUrl!),
+              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              label: Text(externalUrlLabel ?? 'Open Online Page'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: p.primary,
+                side: BorderSide(color: p.primary.withValues(alpha: 0.4)),
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 12),
           const SakinahBrandFooter(),
         ],
       ),
@@ -91,7 +112,9 @@ class InfoPageScreen extends StatelessWidget {
 InfoPageScreen buildPrivacyPolicyPage() {
   return const InfoPageScreen(
     title: 'Privacy Policy',
-    subtitle: 'Accurate summary of how Sakina handles data · Effective Dec 2026',
+    subtitle: 'Accurate summary of how Sakinah handles data · Effective Dec 2026',
+    externalUrl: AppState.privacyPolicyUrl,
+    externalUrlLabel: 'View Online Privacy Policy',
     sections: [
       InfoSection(
         heading: 'No Accounts, Ads, or Tracking',
