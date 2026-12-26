@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
+import '../models/dua.dart';
 import '../models/salah.dart';
 import '../screens/info_page_screen.dart';
 import '../screens/pro_screen.dart';
