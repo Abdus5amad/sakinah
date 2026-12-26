@@ -41,8 +41,9 @@ class LearnScreen extends StatelessWidget {
             kJanazahSteps.length;
 
         return SafeArea(
+          bottom: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 116),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 96),
             children: [
               Row(
                 children: [
