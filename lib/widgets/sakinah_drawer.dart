@@ -228,23 +228,24 @@ class SakinahDrawer extends StatelessWidget {
                                   !appState.dailyReminderEnabled,
                                 ),
                               ),
-                              if (appState.billingService.storeAvailable)
-                                _DrawerItem(
-                                  icon: Icons.workspace_premium_outlined,
-                                  title: 'Sakinah Pro',
-                                  subtitle: appState.isPro
-                                      ? 'Active · Ad-free'
-                                      : 'Ad-free experience',
-                                  onTap: () => _closeThen(
-                                    context,
-                                    () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            ProScreen(appState: appState),
-                                      ),
+                              _DrawerItem(
+                                icon: Icons.workspace_premium_outlined,
+                                title: 'Sakinah Pro',
+                                subtitle: appState.isPro
+                                    ? 'Active · Ad-free'
+                                    : appState.entitlementManager.isRewardedActive
+                                        ? '24h Access Active'
+                                        : 'Go ad-free or watch 3 videos',
+                                onTap: () => _closeThen(
+                                  context,
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ProScreen(appState: appState),
                                     ),
                                   ),
                                 ),
+                              ),
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 6),
