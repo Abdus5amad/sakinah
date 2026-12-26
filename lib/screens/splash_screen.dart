@@ -75,9 +75,12 @@ class _SplashScreenState extends State<SplashScreen>
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor: bg,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
         systemNavigationBarIconBrightness:
             isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
       ),
     );
 
@@ -94,9 +97,9 @@ class _SplashScreenState extends State<SplashScreen>
                 primaryColor: logoPrimary,
                 accentColor: logoAccent,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               Text(
-                'Sakina',
+                'Sakinah',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       color: wordColor,
                       fontWeight: FontWeight.w600,
