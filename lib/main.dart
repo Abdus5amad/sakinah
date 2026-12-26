@@ -85,12 +85,20 @@ class _SakinahAppState extends State<SakinahApp> {
               isDark ? Brightness.light : Brightness.dark,
           systemNavigationBarContrastEnforced: false,
         );
+        final media = MediaQuery.of(context);
+        final clampedScaler = media.textScaler.clamp(
+          minScaleFactor: 0.9,
+          maxScaleFactor: 1.18,
+        );
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlay,
-          child: Directionality(
-            textDirection:
-                _lastLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
+          child: MediaQuery(
+            data: media.copyWith(textScaler: clampedScaler),
+            child: Directionality(
+              textDirection:
+                  _lastLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },
