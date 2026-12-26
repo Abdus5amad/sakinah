@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import '../widgets/sakinah_drawer.dart';
 import 'home_screen.dart';
 import 'learn_screen.dart';
 import 'library_screen.dart';
-import 'settings_screen.dart';
 import 'tasbeeh_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -19,6 +19,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _index = 0;
   final ValueNotifier<String?> _librarySearchTrigger =
       ValueNotifier<String?>(null);
@@ -48,6 +49,7 @@ class _MainShellState extends State<MainShell> {
       HomeScreen(
         appState: widget.appState,
         onOpenSearch: _openLibrarySearch,
+        onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
       ),
       LibraryScreen(
         appState: widget.appState,
@@ -55,7 +57,6 @@ class _MainShellState extends State<MainShell> {
       ),
       LearnScreen(appState: widget.appState),
       TasbeehScreen(appState: widget.appState),
-      SettingsScreen(appState: widget.appState),
     ];
 
     final navItems = [
@@ -75,16 +76,15 @@ class _MainShellState extends State<MainShell> {
         active: Icons.radio_button_checked,
         label: s.navTasbeeh,
       ),
-      (
-        icon: Icons.tune_outlined,
-        active: Icons.tune_rounded,
-        label: s.navSettings,
-      ),
     ];
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: p.canvas,
       extendBody: true,
+      drawerScrimColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.28),
+      endDrawer: SakinahDrawer(appState: widget.appState),
+      endDrawerEnableOpenDragGesture: true,
       body: MediaQuery.removePadding(
         context: context,
         removeBottom: true,
@@ -95,10 +95,10 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.fromLTRB(
-          14,
+          16,
           0,
-          14,
-          bottomInset > 0 ? bottomInset + 6 : 12,
+          16,
+          bottomInset > 0 ? bottomInset + 8 : 14,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
@@ -111,8 +111,8 @@ class _MainShellState extends State<MainShell> {
                 border: Border.all(color: p.glassBorder, width: 0.9),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
-                    blurRadius: 20,
+                    color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.08),
+                    blurRadius: 22,
                     offset: const Offset(0, 8),
                   ),
                 ],
@@ -214,40 +214,46 @@ class _MainShellState extends State<MainShell> {
                         final item = navItems[i];
                         final selected = i == _index;
                         return Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(22),
-                            onTap: () => setState(() => _index = i),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 160),
-                              padding: const EdgeInsets.symmetric(vertical: 7),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? p.primarySoft
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    selected ? item.active : item.icon,
-                                    size: 21,
-                                    color: selected ? p.primary : p.inkMuted,
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(22),
+                              onTap: () => setState(() => _index = i),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 165),
+                                curve: Curves.easeOut,
+                                constraints: const BoxConstraints(minHeight: 50),
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? p.primarySoft
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      selected ? item.active : item.icon,
+                                      size: 21,
                                       color: selected ? p.primary : p.inkMuted,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: selected ? p.primary : p.inkMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
