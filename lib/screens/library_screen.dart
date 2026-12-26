@@ -90,6 +90,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final duas = _filteredDuas();
 
         return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -208,7 +209,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 116),
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 96),
                     itemCount: duas.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
