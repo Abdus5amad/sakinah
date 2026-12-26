@@ -114,6 +114,11 @@ InfoPageScreen buildPrivacyPolicyPage() {
             'On first launch with an internet connection, typography assets (Amiri, Cormorant Garamond, Plus Jakarta Sans) may be downloaded by the google_fonts package.',
       ),
       InfoSection(
+        heading: 'Optional Ads & Google Play Billing',
+        body:
+            'Free users may choose to watch user-initiated rewarded video ads served by Google AdMob to unlock 24 hours of ad-free access. AdMob may process your Advertising ID and consent preferences via Google\'s User Messaging Platform (UMP). Paid Pro plans (Monthly, Yearly, Lifetime) are processed securely by Google Play Billing; Sakinah never sees or stores your payment details.',
+      ),
+      InfoSection(
         heading: 'Location & Sensors',
         body:
             'Sakina does not request GPS/location, camera, microphone, contacts, or storage permissions. Prayer times on the Home screen are estimated offline using your device\'s local date and timezone offset.',
