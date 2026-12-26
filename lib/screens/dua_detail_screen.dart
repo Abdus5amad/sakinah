@@ -6,6 +6,7 @@ import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/dua_audio_player.dart';
+import '../widgets/sakinah_dialogs.dart';
 
 class DuaDetailScreen extends StatefulWidget {
   final AppState appState;
@@ -25,42 +26,28 @@ class _DuaDetailScreenState extends State<DuaDetailScreen> {
   int _readCount = 0;
 
   void _copyDua(AppLanguage lang, AppStrings s) {
-    final text = '''
-${widget.dua.title.of(lang)}
-
-${widget.dua.arabic}
-
-${widget.dua.transliteration}
-
-${widget.dua.translation.of(lang)}
-
-— ${widget.dua.reference}
-'''
-        .trim();
+    final text = formatDuaForShare(
+      dua: widget.dua,
+      lang: lang,
+      includeTransliteration: widget.appState.showTransliteration,
+      includeAttribution: false,
+    );
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(s.copied),
-        behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
   void _shareDua(AppLanguage lang) {
-    final text = '''
-${widget.dua.title.of(lang)}
-
-${widget.dua.arabic}
-
-${widget.dua.transliteration}
-
-${widget.dua.translation.of(lang)}
-
-— ${widget.dua.reference}
-Shared via Sakina
-'''
-        .trim();
+    final text = formatDuaForShare(
+      dua: widget.dua,
+      lang: lang,
+      includeTransliteration: widget.appState.showTransliteration,
+      includeAttribution: true,
+    );
     Share.share(text);
   }
 
