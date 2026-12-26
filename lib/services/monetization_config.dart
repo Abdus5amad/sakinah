@@ -18,8 +18,13 @@ class MonetizationConfig {
   static const String testBannerUnitId =
       'ca-app-pub-3940256099942544/6300978111';
 
-  static const String _prodRewardedUnitId =
-      String.fromEnvironment('ADMOB_REWARDED_UNIT_ID', defaultValue: '');
+  // Production AdMob IDs (debug builds still automatically use Google test ads).
+  static const String productionAppId =
+      'ca-app-pub-6655643416472136~7305486663';
+  static const String _prodRewardedUnitId = String.fromEnvironment(
+    'ADMOB_REWARDED_UNIT_ID',
+    defaultValue: 'ca-app-pub-6655643416472136/8270763173',
+  );
   static const String _prodBannerUnitId =
       String.fromEnvironment('ADMOB_BANNER_UNIT_ID', defaultValue: '');
 
