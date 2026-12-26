@@ -3,7 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/duas_data.dart';
 import '../models/dua.dart';
 import '../models/salah.dart';
+import '../services/ad_manager.dart';
 import '../services/billing_service.dart';
+import '../services/entitlement_manager.dart';
 import '../services/reciter_service.dart';
 import '../services/widget_sync_service.dart';
 
@@ -34,7 +36,7 @@ class AppState extends ChangeNotifier {
   static const _kTasbeehToday = 'tasbeeh_today_total';
   static const _kTasbeehDate = 'tasbeeh_today_date';
 
-  static const String appVersion = '2.8.0';
+  static const String appVersion = '2.9.0';
   static const String telegramSupportUrl = 'https://t.me/Abdus70047';
   static const String telegramSupportHandle = '@Abdus70047';
   static const String telegramCommunityUrl = 'https://t.me/BootScreenLabsChat';
@@ -43,7 +45,11 @@ class AppState extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   final ReciterService reciterService = ReciterService();
-  final BillingService billingService = BillingService();
+  final EntitlementManager entitlementManager = EntitlementManager();
+  late final AdManager adManager =
+      AdManager(entitlementManager: entitlementManager);
+  late final BillingService billingService =
+      BillingService(entitlementManager: entitlementManager);
 
   AppLanguage _language = AppLanguage.en;
   ThemeMode _themeMode = ThemeMode.light;
@@ -84,7 +90,8 @@ class AppState extends ChangeNotifier {
   bool get use24HourClock => _use24HourClock;
   String get audioQuality => _audioQuality;
   String get telegramChannelUrl => _telegramChannelUrl;
-  bool get isPro => billingService.isPro;
+  bool get isPro => entitlementManager.isPro || billingService.isPro;
+  bool get isAdFree => entitlementManager.isAdFree || isPro;
   double get arabicFontSize => _largeTextMode
       ? (_arabicFontSize + 5.0).clamp(24.0, 42.0)
       : _arabicFontSize;
@@ -112,17 +119,20 @@ class AppState extends ChangeNotifier {
     return '${now.year}-${now.month}-${now.day}';
   }
 
-  bool _lastIsPro = false;
+  bool _lastIsAdFree = false;
 
   void _onBillingChanged() {
-    if (billingService.isPro != _lastIsPro) {
-      _lastIsPro = billingService.isPro;
+    final nowAdFree = isAdFree;
+    if (nowAdFree != _lastIsAdFree) {
+      _lastIsAdFree = nowAdFree;
       notifyListeners();
     }
   }
 
   Future<void> load() async {
+    entitlementManager.addListener(_onBillingChanged);
     billingService.addListener(_onBillingChanged);
+    await entitlementManager.initialize();
     try {
       _prefs = await SharedPreferences.getInstance();
       _language = AppLanguageMeta.fromCode(_prefs?.getString(_kLang));
@@ -441,7 +451,10 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    entitlementManager.removeListener(_onBillingChanged);
     billingService.removeListener(_onBillingChanged);
+    adManager.dispose();
+    entitlementManager.dispose();
     reciterService.dispose();
     billingService.dispose();
     super.dispose();
