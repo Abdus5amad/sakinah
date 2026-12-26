@@ -3,32 +3,34 @@ import 'package:google_fonts/google_fonts.dart';
 
 class SakinahColors {
   // Light — Warm Parchment & Forest Emerald
-  static const Color lightCanvas = Color(0xFFF6F2E9);
-  static const Color lightSurface = Color(0xFFFFFDF8);
-  static const Color lightSurfaceMuted = Color(0xFFEEE8DC);
-  static const Color lightBorder = Color(0xFFE0D7C6);
-  static const Color lightInk = Color(0xFF1B221F);
-  static const Color lightInkMuted = Color(0xFF5D655F);
-  static const Color lightPrimary = Color(0xFF16423C);
-  static const Color lightPrimarySoft = Color(0xFFE4ECE9);
-  static const Color lightGold = Color(0xFF9F7434);
+  static const Color lightCanvas = Color(0xFFF6F2EA);
+  static const Color lightSurface = Color(0xFFFFFEFA);
+  static const Color lightSurfaceMuted = Color(0xFFEDE7DB);
+  static const Color lightBorder = Color(0xFFDFD6C5);
+  static const Color lightInk = Color(0xFF1A221E);
+  static const Color lightInkMuted = Color(0xFF566059);
+  static const Color lightPrimary = Color(0xFF15473E);
+  static const Color lightPrimarySoft = Color(0xFFE1ECE8);
+  static const Color lightGold = Color(0xFF966B2C);
 
-  // Dark — Deep Green-Black & Warm Champagne Gold
-  static const Color darkCanvas = Color(0xFF0B1513);
-  static const Color darkSurface = Color(0xFF13231F);
-  static const Color darkSurfaceMuted = Color(0xFF1A2E29);
-  static const Color darkBorder = Color(0xFF243A34);
-  static const Color darkInk = Color(0xFFF1ECE1);
-  static const Color darkInkMuted = Color(0xFFA0ABA5);
-  static const Color darkPrimary = Color(0xFFD5B16E);
-  static const Color darkPrimarySoft = Color(0xFF213631);
+  // Dark — Deep Emerald-Charcoal & Restrained Champagne Gold
+  static const Color darkCanvas = Color(0xFF0C1815);
+  static const Color darkSurface = Color(0xFF132420);
+  static const Color darkSurfaceMuted = Color(0xFF1B302B);
+  static const Color darkBorder = Color(0xFF28413A);
+  static const Color darkInk = Color(0xFFF2EDE3);
+  static const Color darkInkMuted = Color(0xFFA7B3AC);
+  static const Color darkPrimary = Color(0xFF5CB8A0);
+  static const Color darkPrimarySoft = Color(0xFF1E3731);
   static const Color darkGold = Color(0xFFD5B16E);
 
   // Liquid Glass Navigation Surface Tokens
-  static const Color lightGlassFill = Color(0xE8FFFDF8);
-  static const Color lightGlassBorder = Color(0x99E0D7C6);
-  static const Color darkGlassFill = Color(0xDF13231F);
-  static const Color darkGlassBorder = Color(0x55D5B16E);
+  static const Color lightGlassFill = Color(0xDCFFFDF8);
+  static const Color lightGlassBorder = Color(0xB8E0D7C6);
+  static const Color darkGlassFill = Color(0xD6122420);
+  static const Color darkGlassBorder = Color(0x4DD5B16E);
+  static const Color lightDrawerFill = Color(0xECFAF6EE);
+  static const Color darkDrawerFill = Color(0xEA0F1F1B);
 }
 
 class SakinahPalette extends ThemeExtension<SakinahPalette> {
@@ -43,6 +45,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
   final Color gold;
   final Color glassFill;
   final Color glassBorder;
+  final Color drawerFill;
 
   const SakinahPalette({
     required this.canvas,
@@ -56,6 +59,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     required this.gold,
     required this.glassFill,
     required this.glassBorder,
+    required this.drawerFill,
   });
 
   static const light = SakinahPalette(
@@ -70,6 +74,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     gold: SakinahColors.lightGold,
     glassFill: SakinahColors.lightGlassFill,
     glassBorder: SakinahColors.lightGlassBorder,
+    drawerFill: SakinahColors.lightDrawerFill,
   );
 
   static const dark = SakinahPalette(
@@ -84,6 +89,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     gold: SakinahColors.darkGold,
     glassFill: SakinahColors.darkGlassFill,
     glassBorder: SakinahColors.darkGlassBorder,
+    drawerFill: SakinahColors.darkDrawerFill,
   );
 
   @override
@@ -99,6 +105,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
     Color? gold,
     Color? glassFill,
     Color? glassBorder,
+    Color? drawerFill,
   }) {
     return SakinahPalette(
       canvas: canvas ?? this.canvas,
@@ -112,6 +119,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
       gold: gold ?? this.gold,
       glassFill: glassFill ?? this.glassFill,
       glassBorder: glassBorder ?? this.glassBorder,
+      drawerFill: drawerFill ?? this.drawerFill,
     );
   }
 
@@ -130,6 +138,7 @@ class SakinahPalette extends ThemeExtension<SakinahPalette> {
       gold: Color.lerp(gold, other.gold, t)!,
       glassFill: Color.lerp(glassFill, other.glassFill, t)!,
       glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      drawerFill: Color.lerp(drawerFill, other.drawerFill, t)!,
     );
   }
 }
@@ -211,6 +220,22 @@ ThemeData buildSakinahTheme(Brightness brightness) {
       ),
     ),
     dividerColor: p.border,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: isDark ? SakinahColors.darkSurfaceMuted : SakinahColors.lightPrimary,
+      contentTextStyle: TextStyle(
+        color: isDark ? SakinahColors.darkInk : Colors.white,
+        fontSize: 13.5,
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
     extensions: [p],
   );
 }
