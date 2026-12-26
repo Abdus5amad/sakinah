@@ -99,6 +99,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
         final progress = target > 0 ? count / target : 0.0;
 
         return SafeArea(
+          bottom: false,
           child: Column(
             children: [
               // Header
@@ -346,7 +347,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
 
               // Stats bar
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 116),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
