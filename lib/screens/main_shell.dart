@@ -7,6 +7,7 @@ import '../widgets/sakinah_drawer.dart';
 import 'home_screen.dart';
 import 'learn_screen.dart';
 import 'library_screen.dart';
+import 'settings_screen.dart';
 import 'tasbeeh_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -57,6 +58,7 @@ class _MainShellState extends State<MainShell> {
       ),
       LearnScreen(appState: widget.appState),
       TasbeehScreen(appState: widget.appState),
+      SettingsScreen(appState: widget.appState),
     ];
 
     final navItems = [
@@ -75,6 +77,11 @@ class _MainShellState extends State<MainShell> {
         icon: Icons.radio_button_checked_outlined,
         active: Icons.radio_button_checked,
         label: s.navTasbeeh,
+      ),
+      (
+        icon: Icons.tune_outlined,
+        active: Icons.tune_rounded,
+        label: s.navSettings,
       ),
     ];
 
