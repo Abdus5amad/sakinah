@@ -3,10 +3,20 @@ enum Madhhab {
   shafii,
   maliki,
   hanbali,
+  salafi,
+  jafari,
+  other,
+  notSure,
 }
 
 extension MadhhabMeta on Madhhab {
   String get id => name;
+
+  bool get isClassicalSunni =>
+      this == Madhhab.hanafi ||
+      this == Madhhab.shafii ||
+      this == Madhhab.maliki ||
+      this == Madhhab.hanbali;
 
   String get displayName {
     switch (this) {
@@ -18,8 +28,51 @@ extension MadhhabMeta on Madhhab {
         return 'Maliki';
       case Madhhab.hanbali:
         return 'Hanbali';
+      case Madhhab.salafi:
+        return 'Salafi (Athari) Approach';
+      case Madhhab.jafari:
+        return "Ja'fari";
+      case Madhhab.other:
+        return 'Other / Follow a Scholar';
+      case Madhhab.notSure:
+        return 'Not Sure Yet';
     }
   }
+
+  String get description {
+    switch (this) {
+      case Madhhab.hanafi:
+        return 'Classical Sunni school founded by Imam Abu Hanifa.';
+      case Madhhab.shafii:
+        return 'Classical Sunni school founded by Imam al-Shafi\'i.';
+      case Madhhab.maliki:
+        return 'Classical Sunni school founded by Imam Malik.';
+      case Madhhab.hanbali:
+        return 'Classical Sunni school founded by Imam Ahmad ibn Hanbal.';
+      case Madhhab.salafi:
+        return 'Methodology emphasizing direct Quran and authentic Hadith evidence; not a fifth Sunni madhhab.';
+      case Madhhab.jafari:
+        return 'Distinct school of Islamic jurisprudence associated with Imam Ja\'far al-Sadiq.';
+      case Madhhab.other:
+        return 'Follow guidance from your trusted local scholar or religious authority.';
+      case Madhhab.notSure:
+        return 'General, balanced guidance without locking in a specific school.';
+    }
+  }
+
+  static List<Madhhab> get classicalSunni => const [
+        Madhhab.hanafi,
+        Madhhab.shafii,
+        Madhhab.maliki,
+        Madhhab.hanbali,
+      ];
+
+  static List<Madhhab> get additionalApproaches => const [
+        Madhhab.salafi,
+        Madhhab.jafari,
+        Madhhab.other,
+        Madhhab.notSure,
+      ];
 
   static Madhhab fromId(String? id) {
     for (final m in Madhhab.values) {
