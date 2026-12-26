@@ -390,7 +390,7 @@ class _AboutDuaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final (about, when) = _contextForCategory(dua.categoryId);
+    final (about, whenToRecite) = _contextForCategory(dua.categoryId);
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -428,7 +428,9 @@ class _AboutDuaCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            dua.repeatCount > 1 ? '$when · Repeat ${dua.repeatCount}×.' : when,
+            dua.repeatCount > 1
+                ? '$whenToRecite · Repeat ${dua.repeatCount}×.'
+                : whenToRecite,
             style: TextStyle(fontSize: 13.5, height: 1.5, color: p.ink),
           ),
         ],
