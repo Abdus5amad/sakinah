@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/sakinah_dialogs.dart';
 import 'info_page_screen.dart';
+import 'pro_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   final AppState appState;
@@ -90,10 +91,18 @@ class SettingsScreen extends StatelessWidget {
     final reciterService = appState.reciterService;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([appState, reciterService]),
+      listenable: Listenable.merge(
+        [appState, reciterService, appState.entitlementManager],
+      ),
       builder: (context, _) {
         final p = context.palette;
         final s = AppStrings(appState.language);
+        final ent = appState.entitlementManager;
+        final proSubtitle = appState.isPro
+            ? 'Pro Active · Ad-free'
+            : ent.isRewardedActive
+                ? '24h Ad-Free Active · ${ent.remainingRewardedTime.inHours}h ${ent.remainingRewardedTime.inMinutes.remainder(60)}m left'
+                : 'Watch 3 videos for 24h ad-free (${ent.rewardedAdsCompleted}/3)';
 
         return Scaffold(
           appBar: AppBar(
@@ -107,6 +116,42 @@ class SettingsScreen extends StatelessWidget {
               MediaQuery.paddingOf(context).bottom + 28,
             ),
             children: [
+              // ── SAKINAH PRO & REWARDED AD-FREE ─────────────────────────────
+              const _SectionLabel(label: 'SAKINAH PRO & AD-FREE'),
+              _CardBox(
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  leading: Icon(
+                    appState.isPro
+                        ? Icons.verified_rounded
+                        : Icons.play_circle_outline_rounded,
+                    color: p.gold,
+                    size: 26,
+                  ),
+                  title: Text(
+                    appState.isPro
+                        ? 'Sakinah Pro Enabled'
+                        : 'Go Ad-Free · Watch 3 Ads',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: p.ink,
+                    ),
+                  ),
+                  subtitle: Text(
+                    proSubtitle,
+                    style: TextStyle(fontSize: 12.5, color: p.inkMuted),
+                  ),
+                  trailing:
+                      Icon(Icons.chevron_right_rounded, color: p.inkMuted),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ProScreen(appState: appState),
+                    ),
+                  ),
+                ),
+              ),
 
               // ── LANGUAGE & AUDIO ────────────────────────────────────────────
               _SectionLabel(label: s.language),
