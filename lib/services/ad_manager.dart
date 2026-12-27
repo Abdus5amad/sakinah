@@ -7,8 +7,12 @@ import 'monetization_config.dart';
 
 /// Centralized AdMob & Rewarded Video manager for Sakinah.
 ///
+/// Key guarantees:
 /// - Never initializes or loads ads for Pro users or active 24h rewarded users.
-/// - Runs Google's UMP consent flow where required before requesting ads.
+/// - Awaits the REAL `onAdLoaded` / `onAdFailedToLoad` callback via a shared
+///   `Completer<bool>` so `showRewardedAd()` never fails before loading ends.
+/// - Retries transient load failures once with backoff.
+/// - Surfaces clear AdMob diagnostic messages (network vs no-fill vs invalid).
 /// - Grants rewards ONLY inside the official `onUserEarnedReward` callback,
 ///   guarded against duplicate callbacks per ad show.
 class AdManager extends ChangeNotifier {
@@ -16,8 +20,12 @@ class AdManager extends ChangeNotifier {
 
   AdManager({required this.entitlementManager});
 
+  static const int _maxAutoRetries = 1;
+  static const Duration _loadTimeout = Duration(seconds: 15);
+
   bool _sdkInitialized = false;
-  bool _initializing = false;
+  Future<void>? _initFuture;
+  Future<bool>? _inFlightLoad;
   bool _isLoadingRewarded = false;
   bool _isShowingRewarded = false;
   RewardedAd? _rewardedAd;
@@ -31,17 +39,28 @@ class AdManager extends ChangeNotifier {
   Future<void> initializeIfNeeded() async {
     if (!Platform.isAndroid && !Platform.isIOS) return;
     if (entitlementManager.isAdFree) return;
-    if (_sdkInitialized || _initializing) return;
+    if (_sdkInitialized) return;
+    if (_initFuture != null) {
+      await _initFuture;
+      return;
+    }
 
-    _initializing = true;
+    _initFuture = _doInitialize();
+    try {
+      await _initFuture;
+    } finally {
+      _initFuture = null;
+    }
+  }
+
+  Future<void> _doInitialize() async {
     try {
       await _requestConsent();
       await MobileAds.instance.initialize();
       _sdkInitialized = true;
-    } catch (_) {
-      _errorMessage = 'Unable to initialize ads right now.';
+    } catch (e) {
+      _errorMessage = 'Could not initialize Google AdMob SDK. Tap Retry.';
     } finally {
-      _initializing = false;
       notifyListeners();
     }
   }
@@ -71,20 +90,62 @@ class AdManager extends ChangeNotifier {
     );
   }
 
-  Future<void> loadRewardedAd() async {
+  String _describeLoadError(LoadAdError error) {
+    // Official AdMob Android error codes:
+    // 0 = INTERNAL_ERROR, 1 = INVALID_REQUEST, 2 = NETWORK_ERROR, 3 = NO_FILL
+    switch (error.code) {
+      case 2:
+        return 'No internet connection (code 2). Check your network and tap Retry.';
+      case 3:
+        return 'No ad available right now (AdMob No Fill, code 3). New or unpublished Play Store ad units may take time to fill — tap Retry shortly.';
+      case 1:
+        return 'Invalid ad request (code 1). Verify AdMob App ID and Ad Unit ID.';
+      default:
+        return 'Ad unavailable right now (code ${error.code}). Please tap Retry.';
+    }
+  }
+
+  /// Loads a rewarded ad and genuinely awaits `onAdLoaded` or failure.
+  /// If a load is already in flight, callers await that same load.
+  Future<bool> loadRewardedAd({int attempt = 0}) async {
     if (!Platform.isAndroid && !Platform.isIOS) {
       _errorMessage = 'Rewarded videos are available on Android devices.';
       notifyListeners();
-      return;
+      return false;
     }
-    if (entitlementManager.isAdFree) return;
-    if (_isLoadingRewarded || _rewardedAd != null) return;
+    if (entitlementManager.isAdFree) return false;
+    if (_rewardedAd != null) return true;
+    if (_inFlightLoad != null && attempt == 0) {
+      return _inFlightLoad!;
+    }
 
+    final future = _performLoad(attempt: attempt);
+    if (attempt == 0) {
+      _inFlightLoad = future;
+    }
+    try {
+      return await future;
+    } finally {
+      if (attempt == 0) {
+        _inFlightLoad = null;
+      }
+    }
+  }
+
+  Future<bool> _performLoad({required int attempt}) async {
     _isLoadingRewarded = true;
     _errorMessage = null;
     notifyListeners();
 
     await initializeIfNeeded();
+    if (!_sdkInitialized) {
+      _isLoadingRewarded = false;
+      notifyListeners();
+      return false;
+    }
+
+    final completer = Completer<bool>();
+    LoadAdError? lastError;
 
     try {
       await RewardedAd.load(
@@ -92,29 +153,53 @@ class AdManager extends ChangeNotifier {
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
+            if (completer.isCompleted) {
+              ad.dispose();
+              return;
+            }
             _rewardedAd = ad;
             _isLoadingRewarded = false;
             _errorMessage = null;
             notifyListeners();
+            completer.complete(true);
           },
           onAdFailedToLoad: (error) {
-            _rewardedAd = null;
-            _isLoadingRewarded = false;
-            _errorMessage =
-                'Ad unavailable right now. Please check your connection and tap Retry.';
-            notifyListeners();
+            lastError = error;
+            if (!completer.isCompleted) {
+              completer.complete(false);
+            }
           },
         ),
       );
     } catch (_) {
-      _rewardedAd = null;
-      _isLoadingRewarded = false;
-      _errorMessage = 'Could not load video ad. Tap Retry.';
-      notifyListeners();
+      if (!completer.isCompleted) completer.complete(false);
     }
+
+    final loaded = await completer.future.timeout(
+      _loadTimeout,
+      onTimeout: () => false,
+    );
+
+    if (loaded) return true;
+
+    // One automatic retry with brief backoff for transient errors (never on INVALID_REQUEST).
+    final canRetry =
+        attempt < _maxAutoRetries && (lastError == null || lastError!.code != 1);
+    if (canRetry) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      return _performLoad(attempt: attempt + 1);
+    }
+
+    _rewardedAd = null;
+    _isLoadingRewarded = false;
+    _errorMessage = lastError != null
+        ? _describeLoadError(lastError!)
+        : 'Ad request timed out. Please check your connection and tap Retry.';
+    notifyListeners();
+    return false;
   }
 
-  /// Shows a loaded rewarded ad, or loads and shows one cleanly.
+  /// Shows a loaded rewarded ad, or genuinely awaits loading one first.
   /// Returns `true` if this view unlocked the 24-hour ad-free period.
   Future<bool> showRewardedAd({
     void Function(bool unlocked24h)? onCompleted,
@@ -122,8 +207,8 @@ class AdManager extends ChangeNotifier {
     if (entitlementManager.isPro || _isShowingRewarded) return false;
 
     if (_rewardedAd == null) {
-      await loadRewardedAd();
-      if (_rewardedAd == null) return false;
+      final loaded = await loadRewardedAd();
+      if (!loaded || _rewardedAd == null) return false;
     }
 
     final ad = _rewardedAd!;
@@ -153,7 +238,8 @@ class AdManager extends ChangeNotifier {
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
         _isShowingRewarded = false;
-        _errorMessage = 'Could not play video ad. Please retry.';
+        _errorMessage =
+            'Could not play video ad (code ${error.code}). Please retry.';
         notifyListeners();
         if (!completer.isCompleted) completer.complete(false);
       },
