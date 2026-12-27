@@ -207,6 +207,8 @@ InfoPageScreen buildContactPage() {
   return const InfoPageScreen(
     title: 'Contact & Support',
     subtitle: 'Report a correction, audio issue, or suggestion',
+    externalUrl: AppState.telegramSupportUrl,
+    externalUrlLabel: 'Contact on Telegram (@Abdus70047)',
     sections: [
       InfoSection(
         heading: 'Accuracy First',
@@ -214,9 +216,9 @@ InfoPageScreen buildContactPage() {
             'If you spot any typo in Arabic text, transliteration, translation, or Hadith reference, please note your app version (Sakinah v${AppState.appVersion}), Android version, and the exact Dua or Salah step so it can be verified and corrected.',
       ),
       InfoSection(
-        heading: 'Feedback & Support',
+        heading: 'Telegram Support',
         body:
-            'Support options are available through the official Sakina distribution listing on Google Play.',
+            'For direct support, feedback, or feature requests, reach out on Telegram at @Abdus70047 (https://t.me/Abdus70047).',
       ),
     ],
   );
