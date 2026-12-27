@@ -22,7 +22,6 @@ class AppState extends ChangeNotifier {
   static const _kAsrHanafi = 'asr_hanafi';
   static const _kUse24h = 'use_24h_clock';
   static const _kAudioQuality = 'audio_quality';
-  static const _kTelegramChannel = 'telegram_channel_url';
   static const _kArabicSize = 'arabic_font_size';
   static const _kShowTranslit = 'show_transliteration';
   static const _kShowTranslation = 'show_translation';
@@ -36,12 +35,11 @@ class AppState extends ChangeNotifier {
   static const _kTasbeehToday = 'tasbeeh_today_total';
   static const _kTasbeehDate = 'tasbeeh_today_date';
 
-  static const String appVersion = '2.9.5';
+  static const String appVersion = '2.9.6';
   static const String privacyPolicyUrl =
       'https://abdus5amad.github.io/sakinah/privacy-policy.html';
   static const String telegramSupportUrl = 'https://t.me/Abdus70047';
   static const String telegramSupportHandle = '@Abdus70047';
-  static const String telegramCommunityUrl = 'https://t.me/BootScreenLabsChat';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.bootscreen.sakinah';
 
@@ -65,7 +63,6 @@ class AppState extends ChangeNotifier {
   bool _asrHanafi = true;
   bool _use24HourClock = false;
   String _audioQuality = 'standard';
-  String _telegramChannelUrl = '';
   double _arabicFontSize = 27.0;
   bool _showTransliteration = true;
   bool _showTranslation = true;
@@ -91,7 +88,6 @@ class AppState extends ChangeNotifier {
   bool get asrHanafi => _asrHanafi;
   bool get use24HourClock => _use24HourClock;
   String get audioQuality => _audioQuality;
-  String get telegramChannelUrl => _telegramChannelUrl;
   bool get isPro => entitlementManager.isPro || billingService.isPro;
   bool get isAdFree => entitlementManager.isAdFree || isPro;
   double get arabicFontSize => _largeTextMode
@@ -148,7 +144,6 @@ class AppState extends ChangeNotifier {
       _asrHanafi = _prefs?.getBool(_kAsrHanafi) ?? true;
       _use24HourClock = _prefs?.getBool(_kUse24h) ?? false;
       _audioQuality = _prefs?.getString(_kAudioQuality) ?? 'standard';
-      _telegramChannelUrl = _prefs?.getString(_kTelegramChannel) ?? '';
 
       final themeName = _prefs?.getString(_kTheme);
       if (themeName == 'dark') {
@@ -253,12 +248,6 @@ class AppState extends ChangeNotifier {
     _audioQuality = quality;
     notifyListeners();
     await _prefs?.setString(_kAudioQuality, quality);
-  }
-
-  Future<void> setTelegramChannelUrl(String url) async {
-    _telegramChannelUrl = url.trim();
-    notifyListeners();
-    await _prefs?.setString(_kTelegramChannel, _telegramChannelUrl);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
