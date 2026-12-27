@@ -469,7 +469,7 @@ class SettingsScreen extends StatelessWidget {
                           horizontal: 16, vertical: 2),
                       leading: Icon(Icons.send_outlined, color: p.primary),
                       title: Text(
-                        'Contact Developer',
+                        'Telegram Support',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
@@ -477,7 +477,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'Have suggestions or found a problem? @Abdus70047',
+                        'Questions, suggestions, or bug reports · @Abdus70047',
                         style: TextStyle(fontSize: 12, color: p.inkMuted),
                       ),
                       trailing:
@@ -485,30 +485,6 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => openExternalUrl(
                         context,
                         AppState.telegramSupportUrl,
-                      ),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Icon(Icons.groups_outlined, color: p.primary),
-                      title: Text(
-                        'Join Our Telegram Community',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: p.ink,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Get updates, announcements and new features.',
-                        style: TextStyle(fontSize: 12, color: p.inkMuted),
-                      ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => openExternalUrl(
-                        context,
-                        AppState.telegramCommunityUrl,
                       ),
                     ),
                   ],
