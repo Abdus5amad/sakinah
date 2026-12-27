@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,29 +11,42 @@ import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 
-/// Opens an external HTTPS link safely with a user-friendly fallback message.
+/// Opens an external HTTPS/HTTP link reliably across all Android ROMs.
+/// Tries external browser first, falls back to in-app browser / platform
+/// default, and offers a Copy action if no browser is available.
 Future<void> openExternalUrl(BuildContext context, String url) async {
-  final uri = Uri.parse(url);
-  try {
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open link. Please check your browser.'),
-        ),
-      );
-    }
-  } catch (_) {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null || (!uri.hasScheme)) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No app available to open this link.'),
-      ),
+      const SnackBar(content: Text('Invalid link.')),
     );
+    return;
   }
+
+  for (final mode in const [
+    LaunchMode.externalApplication,
+    LaunchMode.inAppBrowserView,
+    LaunchMode.platformDefault,
+  ]) {
+    try {
+      final launched = await launchUrl(uri, mode: mode);
+      if (launched) return;
+    } catch (_) {
+      // Try next launch mode.
+    }
+  }
+
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: const Text('Could not open browser. Link copied option below.'),
+      action: SnackBarAction(
+        label: 'Copy',
+        onPressed: () => Clipboard.setData(ClipboardData(text: url)),
+      ),
+    ),
+  );
 }
 
 /// Opens the native share sheet for the Sakinah app.
