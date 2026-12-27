@@ -232,6 +232,46 @@ class _DuaDetailScreenState extends State<DuaDetailScreen> {
                     ],
                   ),
                 ),
+                if (lang != AppLanguage.ur &&
+                    widget.dua.translation.ur.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: p.border, width: 0.7),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'URDU TRANSLATION · اردو ترجمہ',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                            color: p.gold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: SelectableText(
+                            widget.dua.translation.ur,
+                            textAlign: TextAlign.right,
+                            style: arabicTextStyle(
+                              fontSize: 19,
+                              color: p.ink,
+                              height: 1.95,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
 
               const SizedBox(height: 14),
