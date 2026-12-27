@@ -12,6 +12,7 @@ import '../widgets/home_prayer_card.dart';
 import '../widgets/sakinah_dialogs.dart';
 import 'category_duas_screen.dart';
 import 'dua_detail_screen.dart';
+import 'pro_screen.dart';
 import 'salah_guide_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -62,7 +63,9 @@ class HomeScreen extends StatelessWidget {
     final reciterService = appState.reciterService;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([appState, reciterService]),
+      listenable: Listenable.merge(
+        [appState, reciterService, appState.entitlementManager],
+      ),
       builder: (context, _) {
         final p = context.palette;
         final lang = appState.language;
@@ -495,7 +498,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -525,6 +528,82 @@ class HomeScreen extends StatelessWidget {
                     },
                     childCount: kDuaCategories.length,
                   ),
+                ),
+              ),
+              // Tasteful, non-intrusive Sakinah Pro / 3-ad unlock card at bottom
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 108),
+                sliver: SliverToBoxAdapter(
+                  child: appState.isPro
+                      ? const SizedBox.shrink()
+                      : Material(
+                          color: p.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ProScreen(appState: appState),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: p.primarySoft,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.play_circle_outline_rounded,
+                                      color: p.gold,
+                                      size: 22,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          appState.entitlementManager
+                                                  .isRewardedActive
+                                              ? '24h Ad-Free Access Active'
+                                              : 'Support Sakinah · Go Ad-Free',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: p.ink,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          appState.entitlementManager
+                                                  .isRewardedActive
+                                              ? 'View remaining time or upgrade to Pro'
+                                              : 'Watch 3 videos for 24h ad-free (${appState.entitlementManager.rewardedAdsCompleted}/3)',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: p.inkMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: p.inkMuted,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ],
