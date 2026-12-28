@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android Play Store AAB
 
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: write
 
 jobs:
-  build-android:
-    name: Build & Verify Release APK & AAB
+  build-aab:
+    name: Build & Verify Signed Release AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -57,27 +57,39 @@ jobs:
           rm -rf test
           rm -rf /tmp/sakinah_backup
 
-      - name: Configure release signing keystore from GitHub Secrets
+      - name: Configure PKCS12 release signing keystore from GitHub Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "Configuring permanent release signing keystore..."
-            printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/sakina-release.jks
-            cat > android/key.properties <<EOF
+          set -euo pipefail
+          MISSING=()
+          [ -z "$KEYSTORE_BASE64" ] && MISSING+=("KEYSTORE_BASE64")
+          [ -z "$KEYSTORE_PASSWORD" ] && MISSING+=("KEYSTORE_PASSWORD")
+          [ -z "$KEY_ALIAS" ] && MISSING+=("KEY_ALIAS")
+          [ -z "$KEY_PASSWORD" ] && MISSING+=("KEY_PASSWORD")
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "::error::Missing required GitHub release signing secrets: ${MISSING[*]}"
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/sakina-release.p12
+          if [ ! -s android/app/sakina-release.p12 ]; then
+            echo "::error::Decoded keystore android/app/sakina-release.p12 is missing or empty."
+            exit 1
+          fi
+
+          cat > android/key.properties <<EOF
           storePassword=$KEYSTORE_PASSWORD
           keyPassword=$KEY_PASSWORD
           keyAlias=$KEY_ALIAS
-          storeFile=sakina-release.jks
+          storeFile=sakina-release.p12
+          storeType=PKCS12
           EOF
-            echo "USE_RELEASE_KEY=true" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Release signing secrets not set; falling back to debug keystore."
-            echo "USE_RELEASE_KEY=false" >> "$GITHUB_ENV"
-          fi
+          echo "Configured PKCS12 release keystore at android/app/sakina-release.p12."
 
       - name: Install dependencies
         run: flutter pub get
@@ -85,83 +97,46 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build Universal Release APK
-        run: flutter build apk --release
-
-      - name: Build Split-per-ABI APKs (smaller fast downloads)
-        run: flutter build apk --release --split-per-abi
-
-      - name: Build Release App Bundle (Play Store)
+      - name: Build Release App Bundle (Play Store AAB)
         run: flutter build appbundle --release
 
-      - name: Re-sign (v1+v2+v3) & verify release APKs
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Verify AAB signature and certificate SHA-256 fingerprint
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk Sakina-v2.9.6-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Sakina-v2.9.6-arm64.apk
-          cp build/app/outputs/bundle/release/app-release.aab Sakina-v2.9.6.aab
+          set -euo pipefail
+          EXPECTED_SHA256="BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5"
+          AAB_FILE="Sakina-v2.9.6.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$AAB_FILE"
 
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          if [ "$USE_RELEASE_KEY" = "true" ] && [ -f "android/app/sakina-release.jks" ]; then
-            KEYSTORE="android/app/sakina-release.jks"
-            SIGN_ALIAS="$KEY_ALIAS"
-            STORE_PASS="$KEYSTORE_PASSWORD"
-            KEY_PASS="$KEY_PASSWORD"
-            echo "=== Signing with permanent release keystore (alias: $SIGN_ALIAS) ==="
-          else
-            KEYSTORE="$HOME/.android/debug.keystore"
-            SIGN_ALIAS="androiddebugkey"
-            STORE_PASS="android"
-            KEY_PASS="android"
-            if [ ! -f "$KEYSTORE" ]; then
-              mkdir -p "$HOME/.android"
-              keytool -genkey -v -keystore "$KEYSTORE" \
-                -storepass android -alias androiddebugkey -keypass android \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
-            echo "=== Signing with debug keystore ==="
+          echo "=== Verifying JAR signature with jarsigner ==="
+          jarsigner -verify "$AAB_FILE"
+
+          echo "=== Printing signing certificate with keytool ==="
+          CERT_OUTPUT=$(keytool -printcert -jarfile "$AAB_FILE")
+          echo "$CERT_OUTPUT"
+
+          ACTUAL_SHA256=$(printf '%s\n' "$CERT_OUTPUT" \
+            | awk -F'SHA256:[[:space:]]*' '/SHA256:/ {print $2; exit}' \
+            | tr -d '[:space:]' \
+            | tr '[:lower:]' '[:upper:]')
+
+          if [ -z "$ACTUAL_SHA256" ]; then
+            echo "::error::Could not extract SHA-256 certificate fingerprint from $AAB_FILE."
+            exit 1
           fi
 
-          for APK in Sakina-v2.9.6-arm64.apk Sakina-v2.9.6-universal.apk; do
-            echo "=== Signing (v1+v2+v3) & Verifying $APK ==="
-            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "${APK}.aligned"
-            mv "${APK}.aligned" "$APK"
-            "$BUILD_TOOLS/apksigner" sign \
-              --ks "$KEYSTORE" \
-              --ks-key-alias "$SIGN_ALIAS" \
-              --ks-pass "pass:$STORE_PASS" \
-              --key-pass "pass:$KEY_PASS" \
-              --v1-signing-enabled true \
-              --v2-signing-enabled true \
-              --v3-signing-enabled true \
-              "$APK"
-            "$BUILD_TOOLS/zipalign" -c 4 "$APK"
-            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | head -n 15
-            "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 10
-            ls -lh "$APK"
-          done
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::AAB certificate SHA-256 mismatch!"
+            echo "::error::Expected: $EXPECTED_SHA256"
+            echo "::error::Actual:   $ACTUAL_SHA256"
+            exit 1
+          fi
+
+          echo "Verified AAB certificate SHA-256 matches permanent release key."
+          ls -lh "$AAB_FILE"
 
       - name: Cleanup temporary signing files
         if: always()
-        run: rm -f android/app/sakina-release.jks android/key.properties
-
-      - name: Upload ARM64 APK Artifact (Recommended)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Sakina-v2.9.6-arm64-apk
-          path: Sakina-v2.9.6-arm64.apk
-          if-no-files-found: error
-
-      - name: Upload Universal APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Sakina-v2.9.6-universal-apk
-          path: Sakina-v2.9.6-universal.apk
-          if-no-files-found: error
+        run: rm -f android/app/sakina-release.p12 android/key.properties
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
@@ -170,29 +145,18 @@ jobs:
           path: Sakina-v2.9.6.aab
           if-no-files-found: error
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release (AAB only)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.9.6
-          name: Sakinah v2.9.6 (Updated Telegram Support Link)
+          name: Sakinah v2.9.6 (Signed Play Store AAB)
           body: |
             ## Sakinah v2.9.6
 
-            ### Telegram Support Update & Cleanup
-            - Removed the previous Telegram community link (`@BootScreenLabsChat`) and dead `_telegramChannelUrl` state from the app, Settings, and Privacy Policy.
-            - Standardized all support entry points (Settings, Side Drawer, Contact & Support page, and Brand Footer) to **`https://t.me/Abdus70047`** (`@Abdus70047`).
-            - Added `tg://` intent query in `AndroidManifest.xml` for smooth Telegram app deep-linking on Android 11+.
-
-            ### Fixes & Smoothness Improvements
-            - **Signed with Permanent Release Key:** APKs and Play Store AAB are now signed with the dedicated Sakina release keystore stored in GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) so future updates install cleanly over previous versions.
-            - **Dead Code & Bug Cleanup:** Removed duplicate `pro_billing_service.dart`, unused imports, and dead `GeometricMotif` classes; hardened `BillingService` and `AppState` `isPro` propagation; zero analyzer warnings/errors.
-
-            ### Downloads
-            - **`Sakina-v2.9.6-arm64.apk`** — Direct Android installer (recommended)
-            - **`Sakina-v2.9.6-universal.apk`** — Universal APK for older 32-bit phones
-            - **`Sakina-v2.9.6.aab`** — Google Play Store App Bundle
-          files: |
-            Sakina-v2.9.6-arm64.apk
-            Sakina-v2.9.6-universal.apk
-            Sakina-v2.9.6.aab
+            ### Play Store AAB Release
+            - Signed with the permanent PKCS12 release keystore (`sakina-release.p12`) from GitHub Secrets.
+            - Verified with `jarsigner -verify` and `keytool -printcert -jarfile`.
+            - Certificate SHA-256 verified against `BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5`.
+            - Only the signed Google Play Store App Bundle (`Sakina-v2.9.6.aab`) is built and published.
+          files: Sakina-v2.9.6.aab
           make_latest: true
