@@ -1,4 +1,4 @@
-name: Build Android Play Store AAB
+name: Build Android AAB & APK
 
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: write
 
 jobs:
-  build-aab:
-    name: Build & Verify Signed Release AAB
+  build-android:
+    name: Build & Verify Signed Release AAB & ARM64 APK
     runs-on: ubuntu-latest
 
     steps:
@@ -100,17 +100,24 @@ jobs:
       - name: Build Release App Bundle (Play Store AAB)
         run: flutter build appbundle --release
 
-      - name: Verify AAB signature and certificate SHA-256 fingerprint
+      - name: Build Release ARM64 APK (Phone Installer)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify AAB & APK signatures and SHA-256 fingerprint
         run: |
           set -euo pipefail
           EXPECTED_SHA256="BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5"
+          EXPECTED_HEX=$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           AAB_FILE="Sakina-v2.9.6.aab"
-          cp build/app/outputs/bundle/release/app-release.aab "$AAB_FILE"
+          APK_FILE="Sakina-v2.9.6-arm64.apk"
 
-          echo "=== Verifying JAR signature with jarsigner ==="
+          cp build/app/outputs/bundle/release/app-release.aab "$AAB_FILE"
+          cp build/app/outputs/flutter-apk/app-release.apk "$APK_FILE"
+
+          echo "=== Verifying AAB JAR signature with jarsigner ==="
           jarsigner -verify "$AAB_FILE"
 
-          echo "=== Printing signing certificate with keytool ==="
+          echo "=== Printing AAB signing certificate with keytool ==="
           CERT_OUTPUT=$(keytool -printcert -jarfile "$AAB_FILE")
           echo "$CERT_OUTPUT"
 
@@ -119,20 +126,24 @@ jobs:
             | tr -d '[:space:]' \
             | tr '[:lower:]' '[:upper:]')
 
-          if [ -z "$ACTUAL_SHA256" ]; then
-            echo "::error::Could not extract SHA-256 certificate fingerprint from $AAB_FILE."
-            exit 1
-          fi
-
           if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
             echo "::error::AAB certificate SHA-256 mismatch!"
-            echo "::error::Expected: $EXPECTED_SHA256"
-            echo "::error::Actual:   $ACTUAL_SHA256"
             exit 1
           fi
-
           echo "Verified AAB certificate SHA-256 matches permanent release key."
-          ls -lh "$AAB_FILE"
+
+          echo "=== Verifying APK signature with apksigner ==="
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -c 4 "$APK_FILE"
+          APK_CERT_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK_FILE")
+          echo "$APK_CERT_OUTPUT" | head -n 15
+
+          if ! printf '%s\n' "$APK_CERT_OUTPUT" | grep -iq "$EXPECTED_HEX"; then
+            echo "::error::APK certificate SHA-256 mismatch!"
+            exit 1
+          fi
+          echo "Verified APK certificate SHA-256 matches permanent release key."
+          ls -lh "$AAB_FILE" "$APK_FILE"
 
       - name: Cleanup temporary signing files
         if: always()
@@ -145,18 +156,30 @@ jobs:
           path: Sakina-v2.9.6.aab
           if-no-files-found: error
 
-      - name: Publish GitHub Release (AAB only)
+      - name: Upload ARM64 APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sakina-v2.9.6-arm64-apk
+          path: Sakina-v2.9.6-arm64.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (AAB & ARM64 APK)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.9.6
-          name: Sakinah v2.9.6 (Signed Play Store AAB)
+          name: Sakinah v2.9.6 (Signed AAB & ARM64 APK)
           body: |
             ## Sakinah v2.9.6
 
-            ### Play Store AAB Release
-            - Signed with the permanent PKCS12 release keystore (`sakina-release.p12`) from GitHub Secrets.
-            - Verified with `jarsigner -verify` and `keytool -printcert -jarfile`.
+            ### Verified Permanent Release Signing
+            - Signed with the permanent PKCS12 release keystore (`sakina-release.p12`) from GitHub Secrets (zero debug fallback).
+            - Verified with `jarsigner -verify`, `keytool -printcert -jarfile`, and `apksigner verify`.
             - Certificate SHA-256 verified against `BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5`.
-            - Only the signed Google Play Store App Bundle (`Sakina-v2.9.6.aab`) is built and published.
-          files: Sakina-v2.9.6.aab
+
+            ### Downloads
+            - **`Sakina-v2.9.6-arm64.apk`** — Direct Android phone installer
+            - **`Sakina-v2.9.6.aab`** — Google Play Store App Bundle
+          files: |
+            Sakina-v2.9.6.aab
+            Sakina-v2.9.6-arm64.apk
           make_latest: true
