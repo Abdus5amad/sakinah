@@ -108,8 +108,8 @@ jobs:
           set -euo pipefail
           EXPECTED_SHA256="BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5"
           EXPECTED_HEX=$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          AAB_FILE="Sakina-v2.9.6.aab"
-          APK_FILE="Sakina-v2.9.6-arm64.apk"
+          AAB_FILE="Sakina-v2.9.7.aab"
+          APK_FILE="Sakina-v2.9.7-arm64.apk"
 
           cp build/app/outputs/bundle/release/app-release.aab "$AAB_FILE"
           cp build/app/outputs/flutter-apk/app-release.apk "$APK_FILE"
@@ -152,24 +152,28 @@ jobs:
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.9.6-aab
-          path: Sakina-v2.9.6.aab
+          name: Sakina-v2.9.7-aab
+          path: Sakina-v2.9.7.aab
           if-no-files-found: error
 
       - name: Upload ARM64 APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.9.6-arm64-apk
-          path: Sakina-v2.9.6-arm64.apk
+          name: Sakina-v2.9.7-arm64-apk
+          path: Sakina-v2.9.7-arm64.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release (AAB & ARM64 APK)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.9.6
-          name: Sakinah v2.9.6 (Signed AAB & ARM64 APK)
+          tag_name: v2.9.7
+          name: Sakinah v2.9.7 (Play Store Final Polish)
           body: |
-            ## Sakinah v2.9.6
+            ## Sakinah v2.9.7
+
+            ### Play Store Readiness Polish
+            - Standardized Android launcher label in `strings.xml` to **`Sakinah`** to match the splash screen, header, and Privacy Policy.
+            - Added `docs/app-ads.txt` for AdMob publisher verification (`pub-6655643416472136`).
 
             ### Verified Permanent Release Signing
             - Signed with the permanent PKCS12 release keystore (`sakina-release.p12`) from GitHub Secrets (zero debug fallback).
@@ -177,9 +181,9 @@ jobs:
             - Certificate SHA-256 verified against `BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5`.
 
             ### Downloads
-            - **`Sakina-v2.9.6-arm64.apk`** — Direct Android phone installer
-            - **`Sakina-v2.9.6.aab`** — Google Play Store App Bundle
+            - **`Sakina-v2.9.7-arm64.apk`** — Direct Android phone installer
+            - **`Sakina-v2.9.7.aab`** — Google Play Store App Bundle
           files: |
-            Sakina-v2.9.6.aab
-            Sakina-v2.9.6-arm64.apk
+            Sakina-v2.9.7.aab
+            Sakina-v2.9.7-arm64.apk
           make_latest: true
