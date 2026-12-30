@@ -230,18 +230,31 @@ class SakinahDrawer extends StatelessWidget {
                               ),
                               _DrawerItem(
                                 icon: Icons.workspace_premium_outlined,
-                                title: 'Sakinah Pro',
+                                title: 'Support Sakinah',
                                 subtitle: appState.isPro
-                                    ? 'Active · Ad-free'
+                                    ? 'Pro Active · Ad-free'
                                     : appState.entitlementManager.isRewardedActive
-                                        ? '24h Access Active'
-                                        : 'Go ad-free or watch 3 videos',
+                                        ? '24h Ad-Free Active'
+                                        : 'Optional Pro or 3-video unlock',
                                 onTap: () => _closeThen(
                                   context,
                                   () => Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (_) =>
                                           ProScreen(appState: appState),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              _DrawerItem(
+                                icon: Icons.info_outline_rounded,
+                                title: 'About Sakinah',
+                                subtitle: 'Offline-first Islamic companion',
+                                onTap: () => _closeThen(
+                                  context,
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => buildAboutPage(),
                                     ),
                                   ),
                                 ),
@@ -288,7 +301,7 @@ class SakinahDrawer extends StatelessWidget {
                               _DrawerItem(
                                 icon: Icons.privacy_tip_outlined,
                                 title: 'Privacy Policy & Terms',
-                                subtitle: 'Offline-first, no ads or tracking',
+                                subtitle: 'How Sakinah handles your data',
                                 onTap: () => _closeThen(
                                   context,
                                   () => Navigator.of(context).push(
