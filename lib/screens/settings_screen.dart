@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
-import '../models/salah.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
 import '../widgets/sakinah_dialogs.dart';
@@ -18,9 +17,6 @@ class SettingsScreen extends StatelessWidget {
 
   void _showReciterPicker(BuildContext context) =>
       showReciterPickerSheet(context, appState);
-
-  void _showMadhhabPicker(BuildContext context) =>
-      showMadhhabPickerSheet(context, appState);
 
   void _confirmClearAudio(BuildContext context) {
     showDialog<void>(
@@ -197,26 +193,6 @@ class SettingsScreen extends StatelessWidget {
                       trailing:
                           Icon(Icons.chevron_right_rounded, color: p.inkMuted),
                       onTap: () => _showReciterPicker(context),
-                    ),
-                    Divider(height: 1, color: p.border),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Icon(Icons.balance_rounded, color: p.primary),
-                      title: Text(
-                        appState.madhhab.displayName,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: p.ink),
-                      ),
-                      subtitle: Text(
-                        s.madhhabLabel,
-                        style: TextStyle(fontSize: 12.5, color: p.inkMuted),
-                      ),
-                      trailing:
-                          Icon(Icons.chevron_right_rounded, color: p.inkMuted),
-                      onTap: () => _showMadhhabPicker(context),
                     ),
                   ],
                 ),
