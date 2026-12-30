@@ -4,395 +4,708 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Sakinah</title>
-  <meta name="description" content="Official Privacy Policy for Sakinah (com.bootscreen.sakinah), an offline-first Islamic Dua, Adhkar, Namaz, Wudu, Ghusl, and Tasbeeh companion app by BootScreen Labs." />
+  <meta name="description" content="Privacy Policy for Sakinah, a calm offline-first Islamic Dua, Adhkar, Namaz, Wudu, Ghusl, and Tasbeeh companion app by BootScreen Labs." />
   <link rel="icon" type="image/png" href="assets/sakinah_logo_512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f2e9;
-      --surface: #fffdf8;
-      --surface-soft: #efe9dc;
-      --border: #dfd5c2;
-      --ink: #1b2420;
-      --muted: #5a645e;
-      --primary: #0e3123;
-      --primary-mid: #144432;
-      --gold: #a9813f;
-      --gold-soft: rgba(169, 129, 63, 0.14);
-      --shadow: 0 8px 28px rgba(14, 49, 35, 0.06);
+      --bg: #faf7f0;
+      --bg-glow: rgba(14, 49, 35, 0.045);
+      --surface: #ffffff;
+      --surface-subtle: #f3eee3;
+      --border: rgba(14, 49, 35, 0.10);
+      --ink: #1a2420;
+      --ink-secondary: #4a5751;
+      --ink-muted: #6c7771;
+      --emerald: #0e3123;
+      --emerald-soft: rgba(14, 49, 35, 0.065);
+      --gold: #9a7432;
+      --gold-soft: rgba(154, 116, 50, 0.11);
+      --shadow-card: 0 1px 2px rgba(14, 49, 35, 0.04), 0 12px 32px rgba(14, 49, 35, 0.045);
     }
+
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #081510;
-        --surface: #0f211a;
-        --surface-soft: #152b22;
-        --border: #213c31;
-        --ink: #f1ece0;
-        --muted: #a2b0a8;
-        --primary: #d8b56c;
-        --primary-mid: #133628;
-        --gold: #d8b56c;
-        --gold-soft: rgba(216, 181, 108, 0.14);
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --bg: #07120e;
+        --bg-glow: rgba(216, 181, 108, 0.055);
+        --surface: #0d1d17;
+        --surface-subtle: #12261e;
+        --border: rgba(216, 181, 108, 0.14);
+        --ink: #f2ede2;
+        --ink-secondary: #c0cbc4;
+        --ink-muted: #8fa096;
+        --emerald: #dfbe78;
+        --emerald-soft: rgba(216, 181, 108, 0.10);
+        --gold: #dfbe78;
+        --gold-soft: rgba(216, 181, 108, 0.12);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 16px 36px rgba(0, 0, 0, 0.32);
       }
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      padding: 0 0 64px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 420px at 50% 0%, var(--bg-glow), transparent 70%);
       color: var(--ink);
-      line-height: 1.68;
+      line-height: 1.72;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+
+    /* Header */
     .hero {
-      background: linear-gradient(155deg, #0b261b 0%, #0e3123 58%, #154533 100%);
-      color: #f6f0e3;
-      padding: 40px 20px 34px;
+      padding: 56px 24px 40px;
       text-align: center;
-      border-bottom: 2px solid rgba(216, 181, 108, 0.4);
+      position: relative;
     }
+
     .hero-inner {
-      max-width: 780px;
+      max-width: 680px;
       margin: 0 auto;
     }
+
+    .logo-wrap {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(154, 116, 50, 0.45), rgba(14, 49, 35, 0.25));
+      margin-bottom: 22px;
+      box-shadow: 0 14px 30px rgba(14, 49, 35, 0.14);
+    }
+
     .logo {
-      width: 76px;
-      height: 76px;
-      border-radius: 20px;
-      border: 1.5px solid rgba(216, 181, 108, 0.5);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-      margin-bottom: 14px;
+      width: 72px;
+      height: 72px;
+      border-radius: 19px;
+      display: block;
       object-fit: cover;
       background: #0e3123;
     }
-    .eyebrow {
+
+    .brand-eyebrow {
       font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 6vw, 52px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--emerald);
+    }
+
+    .hero-subtitle {
+      margin: 0 auto 20px;
+      max-width: 520px;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .updated-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .updated-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px 72px;
+    }
+
+    /* At a Glance Highlights */
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .highlight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .highlight-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .highlight-card h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .highlight-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Document Grid */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 28px;
+      padding-top: 6px;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #e0bf78;
-      margin-bottom: 6px;
+      color: var(--ink-muted);
+      margin: 0 0 12px 12px;
     }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(26px, 4.5vw, 36px);
-      line-height: 1.2;
-      font-family: Georgia, "Times New Roman", serif;
+
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sidebar a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border-left: 2px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sidebar a:hover {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-left-color: var(--gold);
+    }
+
+    /* Reading Sheet */
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 44px;
+      box-shadow: var(--shadow-card);
+    }
+
+    section {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 24px;
+    }
+
+    section:first-child { padding-top: 0; }
+    section:last-child { padding-bottom: 0; border-bottom: none; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sec-index {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--emerald);
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 14.8px;
+      color: var(--ink-secondary);
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    p strong, li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    ul.clean-list {
+      margin: 10px 0 12px;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 9px;
+      font-size: 14.6px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    ul.clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.85;
+    }
+
+    ul.clean-list li:last-child { margin-bottom: 0; }
+
+    /* Permissions Grid */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .perm-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .perm-box h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+
+    .perm-box.none h3 {
+      color: var(--ink-muted);
+    }
+
+    .perm-box p {
+      font-size: 13.8px;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .perm-box p:last-child { margin-bottom: 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.6px;
+      background: var(--gold-soft);
+      color: var(--emerald);
+      padding: 2px 7px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    a {
+      color: var(--emerald);
+      text-decoration: underline;
+      text-decoration-color: rgba(154, 116, 50, 0.55);
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+
+    a:hover {
+      text-decoration-color: var(--emerald);
+    }
+
+    /* Callout */
+    .note-box {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--emerald-soft);
+      border-left: 3px solid var(--gold);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    /* Contact Card */
+    .contact-card {
+      margin-top: 14px;
+      background: linear-gradient(145deg, #0e3123, #154432);
+      border-radius: 18px;
+      padding: 24px 26px;
+      color: #f6f0e3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(223, 190, 120, 0.28);
+    }
+
+    .contact-card h3 {
+      margin: 0 0 4px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
       font-weight: 600;
       color: #fffaf0;
     }
-    .hero-meta {
+
+    .contact-card p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 13.8px;
       color: rgba(246, 240, 227, 0.8);
     }
-    .hero-meta code {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f0d79c;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 12.5px;
-    }
-    main {
-      max-width: 800px;
-      margin: -18px auto 0;
-      padding: 0 16px;
-    }
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .pill-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow);
-      font-size: 13px;
-    }
-    .pill-card strong {
-      display: block;
-      color: var(--primary);
-      font-size: 12.5px;
-      margin-bottom: 2px;
-    }
-    .pill-card span {
-      color: var(--muted);
-    }
-    nav.toc {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    nav.toc span.toc-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      margin-right: 4px;
-    }
-    nav.toc a {
-      font-size: 12.5px;
-      color: var(--primary);
-      text-decoration: none;
-      background: var(--gold-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      transition: opacity 0.15s ease;
-    }
-    nav.toc a:hover { opacity: 0.8; }
-    section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      scroll-margin-top: 16px;
-    }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 18px;
-      color: var(--primary);
-      font-family: Georgia, "Times New Roman", serif;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .sec-num {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
-      background: var(--gold-soft);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    p, li {
-      font-size: 14.5px;
-      margin: 0 0 10px;
-    }
-    p:last-child, ul:last-child { margin-bottom: 0; }
-    ul {
-      padding-left: 20px;
-      margin: 6px 0 0;
-    }
-    li { margin-bottom: 6px; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      background: var(--surface-soft);
-      padding: 1px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      word-break: break-word;
-    }
-    a {
-      color: var(--primary);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      font-weight: 500;
-    }
+
     .contact-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      padding: 11px 18px;
-      background: #0e3123;
-      color: #f6f0e3 !important;
+      gap: 9px;
+      padding: 11px 20px;
+      background: #dfbe78;
+      color: #0e3123 !important;
       text-decoration: none !important;
       border-radius: 12px;
       font-size: 14px;
-      font-weight: 600;
-      border: 1px solid rgba(216, 181, 108, 0.45);
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .contact-btn:hover { opacity: 0.92; }
+
+    .contact-btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
     footer {
       text-align: center;
-      margin-top: 30px;
-      padding: 0 16px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
       font-size: 13px;
-      color: var(--muted);
+      color: var(--ink-muted);
+      line-height: 1.7;
     }
-    footer strong { color: var(--primary); }
-    @media (max-width: 520px) {
-      .hero { padding: 32px 16px 28px; }
-      section { padding: 18px 18px; }
+
+    footer strong {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Mobile */
+    @media (max-width: 880px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .sidebar {
+        position: static;
+        padding: 0;
+      }
+      .sidebar nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar a {
+        white-space: nowrap;
+        border-left: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 13px;
+        font-size: 12.8px;
+      }
+      .sidebar-label { margin-left: 2px; }
+    }
+
+    @media (max-width: 680px) {
+      .hero { padding: 42px 20px 30px; }
+      .highlights { grid-template-columns: 1fr; gap: 10px; }
+      .sheet { padding: 26px 22px; border-radius: 20px; }
+      .perm-grid { grid-template-columns: 1fr; }
+      .contact-card { padding: 20px; }
+      .contact-btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <img class="logo" src="assets/sakinah_logo_512.png" alt="Sakinah Calligraphy Logo" />
-      <div class="eyebrow">BootScreen Labs &middot; Legal</div>
-      <h1>Privacy Policy for Sakinah</h1>
-      <p class="hero-meta">
-        Effective Date: December 26, 2026 &middot; Last Updated: December 30, 2026<br />
-        Version: <code>2.10.0</code> &middot; Package: <code>com.bootscreen.sakinah</code>
+      <div class="logo-wrap">
+        <img class="logo" src="assets/sakinah_logo_512.png" alt="Sakinah logo" />
+      </div>
+      <div class="brand-eyebrow">BootScreen Labs</div>
+      <h1>Privacy Policy</h1>
+      <p class="hero-subtitle">
+        A clear, honest explanation of what Sakinah stores, what optional services it connects to, and how your privacy is protected.
       </p>
+      <div class="updated-pill">
+        <span class="updated-dot" aria-hidden="true"></span>
+        <span>Last Updated: December 30, 2026</span>
+      </div>
     </div>
   </header>
 
-  <main>
-    <div class="summary-strip">
-      <div class="pill-card">
-        <strong>No Account Required</strong>
-        <span>No sign-up, login, or personal profile.</span>
+  <main class="container">
+    <div class="highlights" aria-label="Privacy at a glance">
+      <div class="highlight-card">
+        <div class="highlight-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3>No Account Needed</h3>
+        <p>Use Sakinah right away without signing up, logging in, or sharing your name or email.</p>
       </div>
-      <div class="pill-card">
-        <strong>Local-First Storage</strong>
-        <span>Bookmarks, Tasbeeh &amp; progress stay on device.</span>
+      <div class="highlight-card">
+        <div class="highlight-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <h3>Saved on Your Phone</h3>
+        <p>Bookmarks, Tasbeeh counts, and learning progress remain privately on your device.</p>
       </div>
-      <div class="pill-card">
-        <strong>Zero Location / Camera</strong>
-        <span>No GPS, mic, contacts, or SMS permissions.</span>
+      <div class="highlight-card">
+        <div class="highlight-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Minimal Permissions</h3>
+        <p>No access to your location, camera, microphone, contacts, SMS, or personal files.</p>
       </div>
     </div>
 
-    <nav class="toc" aria-label="Jump to section">
-      <span class="toc-label">Sections</span>
-      <a href="#overview">Overview</a>
-      <a href="#local-storage">Local Storage</a>
-      <a href="#audio-fonts">Audio &amp; Fonts</a>
-      <a href="#admob">AdMob &amp; Consent</a>
-      <a href="#billing">Play Billing</a>
-      <a href="#permissions">Permissions</a>
-      <a href="#security">Security</a>
-      <a href="#children">Children</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <div class="doc-layout">
+      <aside class="sidebar" aria-label="Table of contents">
+        <p class="sidebar-label">On this page</p>
+        <nav>
+          <a href="#overview">Overview</a>
+          <a href="#local-data">Stored on Device</a>
+          <a href="#audio-fonts">Audio &amp; Fonts</a>
+          <a href="#ads">Ads &amp; Consent</a>
+          <a href="#purchases">Pro Purchases</a>
+          <a href="#permissions">Permissions</a>
+          <a href="#security">Security &amp; Control</a>
+          <a href="#children">Children's Privacy</a>
+          <a href="#updates">Policy Updates</a>
+          <a href="#contact">Contact Us</a>
+        </nav>
+      </aside>
 
-    <section id="overview">
-      <h2><span class="sec-num">1</span> Overview</h2>
-      <p>
-        <strong>Sakinah</strong> is a calm, offline-first Islamic companion for daily Duas, Adhkar, Namaz, Wudu, Ghusl, and Tasbeeh, developed by <strong>BootScreen Labs</strong>. We respect your privacy and limit data handling strictly to what is required for optional online features: authentic Qari audio streaming, optional user-initiated rewarded video advertisements, and optional Google Play purchases.
-      </p>
-      <p>
-        Sakinah does <strong>not</strong> require creating an account, does <strong>not</strong> include custom analytics servers, and does <strong>not</strong> sell your personal information.
-      </p>
-    </section>
+      <article class="sheet">
+        <section id="overview">
+          <div class="section-head">
+            <span class="sec-index">01</span>
+            <h2>Overview</h2>
+          </div>
+          <p>
+            <strong>Sakinah</strong> is an offline-first Islamic companion for daily Duas, Adhkar, Namaz, Wudu, Ghusl, and Tasbeeh, created by <strong>BootScreen Labs</strong>.
+          </p>
+          <p>
+            We built Sakinah to be calm and respectful of your privacy. We do not require accounts, do not run personal tracking servers, and never sell your personal information. Your device only connects online when you choose to use optional features such as Qari audio recitations, optional rewarded video ads, or Google Play purchases.
+          </p>
+        </section>
 
-    <section id="local-storage">
-      <h2><span class="sec-num">2</span> Data Stored Locally on Your Device</h2>
-      <p>
-        Your preferences and learning progress are stored strictly on your device using Android local storage (<code>SharedPreferences</code>) and are never uploaded to our servers:
-      </p>
-      <ul>
-        <li>Selected language (English, Roman Urdu, Urdu, Hindi, or Arabic), theme mode, Arabic font size, display toggles, Qari reciter, and Fiqh preference.</li>
-        <li>Bookmarked Duas, Tasbeeh counts, cycles, daily totals, and Salah/Wudu/Ghusl learning progress.</li>
-        <li>Rewarded video unlock progress (<code>0/3</code> to <code>3/3</code>) and the 24-hour ad-free expiration timestamp.</li>
-        <li>Optional downloaded Qari MP3 audio files stored in the app's private documents folder for offline listening.</li>
-      </ul>
-      <p>
-        You can clear cached audio or reset your saved data inside <strong>Settings</strong> at any time, or remove all local data by uninstalling the app.
-      </p>
-    </section>
-
-    <section id="audio-fonts">
-      <h2><span class="sec-num">3</span> Optional Audio Streaming &amp; Typography</h2>
-      <ul>
-        <li><strong>Qari Audio (EveryAyah.com):</strong> When you press Play or Download on a Quranic Dua, your device connects directly over HTTPS to <code>everyayah.com</code> to fetch the authentic MP3 recitation. As with any standard internet request, your IP address is visible to the audio host while fetching the file.</li>
-        <li><strong>Google Fonts:</strong> On first launch with an internet connection, typography assets (Amiri, Cormorant Garamond, Plus Jakarta Sans) may be fetched by the <code>google_fonts</code> package and cached locally.</li>
-        <li><strong>Home Screen Widget:</strong> The native Android widget displays the Dua of the Day directly from local app data synced on-device via Android <code>SharedPreferences</code>.</li>
-      </ul>
-    </section>
-
-    <section id="admob">
-      <h2><span class="sec-num">4</span> Optional Advertisements (Google AdMob &amp; UMP Consent)</h2>
-      <p>
-        On the free tier, users may voluntarily choose to watch user-initiated <strong>rewarded video advertisements</strong> (3 videos to unlock 24 hours of ad-free access). Sakinah does <strong>not</strong> place disruptive ads inside Dua reading views, Quranic text, audio recitations, or prayer guides.
-      </p>
-      <p>
-        Advertisements are provided by <strong>Google AdMob</strong>, which may collect and process device signals including the Android <strong>Advertising ID</strong> (<code>com.google.android.gms.permission.AD_ID</code>), IP address, approximate region derived from IP, ad interaction events, and diagnostic/crash metrics in accordance with Google's privacy policies.
-      </p>
-      <p>
-        Where required by applicable privacy laws (such as in the EEA, UK, or certain regions), Sakinah uses <strong>Google's User Messaging Platform (UMP)</strong> to present a consent form and honor your privacy choices before requesting ads. You can also reset or limit your Advertising ID at any time from your Android device's <strong>Settings &rarr; Google &rarr; Ads</strong>.
-      </p>
-      <p>
-        Learn more:
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>
-        &middot;
-        <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">How AdMob Uses Data</a>.
-      </p>
-    </section>
-
-    <section id="billing">
-      <h2><span class="sec-num">5</span> In-App Purchases &amp; Subscriptions (Google Play Billing)</h2>
-      <p>
-        Optional <strong>Sakinah Pro</strong> plans (Monthly, Yearly, and Lifetime) are processed securely through <strong>Google Play Billing</strong>. BootScreen Labs never receives, processes, or stores your credit card, UPI, or banking information.
-      </p>
-      <p>
-        Recurring subscriptions renew automatically through Google Play unless cancelled before the end of the current billing period via your Google Play Store subscriptions settings. Active Pro status removes ads and rewarded video prompts.
-      </p>
-    </section>
-
-    <section id="permissions">
-      <h2><span class="sec-num">6</span> Android Permissions</h2>
-      <p>Verified directly against the app's <code>AndroidManifest.xml</code>:</p>
-      <ul>
-        <li><strong>Requested Permissions:</strong>
-          <ul>
-            <li><code>android.permission.INTERNET</code> — used only for streaming/downloading Qari audio, loading Google Fonts, optional AdMob rewarded ads, and manual update checks.</li>
-            <li><code>com.google.android.gms.permission.AD_ID</code> — used by Google AdMob for optional rewarded video ads on the free tier.</li>
+        <section id="local-data">
+          <div class="section-head">
+            <span class="sec-index">02</span>
+            <h2>What Is Stored on Your Device</h2>
+          </div>
+          <p>
+            All of your personal preferences and progress are saved strictly on your phone using Android local storage (<code>SharedPreferences</code>) and are never sent to our servers:
+          </p>
+          <ul class="clean-list">
+            <li><strong>Preferences:</strong> Language choice (English, Roman Urdu, Urdu, Hindi, or Arabic), theme, Arabic font size, display toggles, selected Qari reciter, and Fiqh preference.</li>
+            <li><strong>Spiritual Progress:</strong> Bookmarked Duas, Tasbeeh counts, cycles, daily totals, and Salah, Wudu, and Ghusl learning progress.</li>
+            <li><strong>Ad-Free Timer:</strong> Progress toward the optional 3-video reward (<code>0/3</code> to <code>3/3</code>) and the 24-hour ad-free expiration timestamp.</li>
+            <li><strong>Offline Audio:</strong> Qari MP3 recitations you choose to download, saved privately inside the app's own folder.</li>
           </ul>
-        </li>
-        <li><strong>Permissions We Do NOT Request:</strong> Location / GPS, Camera, Microphone, Contacts, Phone State, SMS, or Broad External Storage. Offline prayer times on the Home screen are mathematically estimated from your device's local date and timezone offset.</li>
-      </ul>
-    </section>
+          <p>
+            Your home screen widget reads the Dua of the Day directly from this local data on your phone.
+          </p>
+        </section>
 
-    <section id="security">
-      <h2><span class="sec-num">7</span> Data Security &amp; Your Controls</h2>
-      <ul>
-        <li>All optional network requests (EveryAyah.com audio, Google Fonts, AdMob, and Google Play Billing) use encrypted <strong>HTTPS/TLS</strong> connections.</li>
-        <li>Local preferences and downloaded MP3s reside inside Android's sandboxed app storage.</li>
-        <li>You may delete downloaded audio, clear local app progress, opt out of personalized ads via device/UMP settings, or uninstall Sakinah at any time to remove all on-device data.</li>
-      </ul>
-    </section>
+        <section id="audio-fonts">
+          <div class="section-head">
+            <span class="sec-index">03</span>
+            <h2>Optional Audio Streaming &amp; Fonts</h2>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Quranic Audio Recitations:</strong> When you tap Play or Download on a recitation, your device connects directly via HTTPS to <code>everyayah.com</code>. As with any website or audio stream, your IP address is visible to the audio host while delivering the file.</li>
+            <li><strong>Google Fonts:</strong> On first launch with internet access, display fonts (Amiri, Cormorant Garamond, and Plus Jakarta Sans) may be loaded by the <code>google_fonts</code> library and cached locally for smoother offline reading.</li>
+          </ul>
+        </section>
 
-    <section id="children">
-      <h2><span class="sec-num">8</span> Children's Privacy</h2>
-      <p>
-        Sakinah is a general-audience Islamic educational companion and does not knowingly collect personal information from children under 13. If you believe any child-related privacy issue exists, please contact us on Telegram so we can address it promptly.
-      </p>
-    </section>
+        <section id="ads">
+          <div class="section-head">
+            <span class="sec-index">04</span>
+            <h2>Optional Ads &amp; Privacy Consent</h2>
+          </div>
+          <p>
+            On the free tier, you may <strong>voluntarily choose</strong> to watch short rewarded video ads (3 videos unlock 24 hours of ad-free access). We do not place disruptive ads inside Dua reading screens, Quranic text, audio playback, or Salah guides.
+          </p>
+          <p>
+            These optional videos are served by <strong>Google AdMob</strong>, which may process device signals such as the Android Advertising ID, IP address, approximate region derived from IP, ad interaction events, and crash/diagnostic data under Google's privacy policies.
+          </p>
+          <div class="note-box">
+            <strong>Your consent matters:</strong> Where required by law (such as in the EEA or UK), Sakinah uses <strong>Google's User Messaging Platform (UMP)</strong> to ask for your consent before loading ads. You can also reset or limit your Advertising ID anytime in Android <strong>Settings &rarr; Google &rarr; Ads</strong>.
+          </div>
+          <p style="margin-top:12px;">
+            Read Google's documentation:
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>
+            &middot;
+            <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">How AdMob Uses Data</a>
+          </p>
+        </section>
 
-    <section id="changes">
-      <h2><span class="sec-num">9</span> Changes to This Privacy Policy</h2>
-      <p>
-        We may update this Privacy Policy as Sakinah evolves. Any updates will be published directly on this page with an updated <strong>Last Updated</strong> date.
-      </p>
-    </section>
+        <section id="purchases">
+          <div class="section-head">
+            <span class="sec-index">05</span>
+            <h2>Sakinah Pro &amp; Google Play Billing</h2>
+          </div>
+          <p>
+            Optional <strong>Sakinah Pro</strong> plans (Monthly, Yearly, and Lifetime) are handled completely by <strong>Google Play Billing</strong>. BootScreen Labs never sees, processes, or stores your card, UPI, or bank details.
+          </p>
+          <p>
+            Subscriptions renew automatically through Google Play unless cancelled from your Play Store subscription settings before the current period ends. Active Pro members do not see ads or rewarded video prompts.
+          </p>
+        </section>
 
-    <section id="contact">
-      <h2><span class="sec-num">10</span> Contact &amp; Support</h2>
-      <p>
-        If you have questions about this Privacy Policy, spot a correction in a Dua or Hadith reference, or need help with Sakinah, reach out directly on Telegram:
-      </p>
-      <p>
-        <a class="contact-btn" href="https://t.me/Abdus70047" target="_blank" rel="noopener noreferrer">
-          Telegram Support &middot; @Abdus70047
-        </a>
-      </p>
-    </section>
+        <section id="permissions">
+          <div class="section-head">
+            <span class="sec-index">06</span>
+            <h2>App Permissions</h2>
+          </div>
+          <p>Here is exactly what Sakinah asks your phone for — and what it stays away from:</p>
+          <div class="perm-grid">
+            <div class="perm-box">
+              <h3>Requested</h3>
+              <p><strong>Internet Access</strong> (<code>INTERNET</code>) — for optional Qari audio, fonts, rewarded ads, and checking for app updates.</p>
+              <p><strong>Advertising ID</strong> (<code>AD_ID</code>) — used only by Google AdMob for optional free-tier rewarded video ads.</p>
+            </div>
+            <div class="perm-box none">
+              <h3>Never Requested</h3>
+              <p>Location / GPS, Camera, Microphone, Contacts, Phone State, SMS, or Broad Storage access.</p>
+              <p>Offline prayer times on Home are estimated mathematically from your phone's local date and timezone.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="security">
+          <div class="section-head">
+            <span class="sec-index">07</span>
+            <h2>Security &amp; Your Controls</h2>
+          </div>
+          <ul class="clean-list">
+            <li>All optional network requests use encrypted <strong>HTTPS / TLS</strong> connections.</li>
+            <li>Local preferences and downloaded audio are stored inside Android's private app sandbox.</li>
+            <li>You can clear cached audio or reset your progress anytime inside <strong>Settings</strong>, or delete all local data permanently by uninstalling Sakinah.</li>
+          </ul>
+        </section>
+
+        <section id="children">
+          <div class="section-head">
+            <span class="sec-index">08</span>
+            <h2>Children's Privacy</h2>
+          </div>
+          <p>
+            Sakinah is a general-audience Islamic educational app and does not knowingly collect personal information from children under 13. If you have any concern regarding a child's privacy, please reach out to us right away on Telegram.
+          </p>
+        </section>
+
+        <section id="updates">
+          <div class="section-head">
+            <span class="sec-index">09</span>
+            <h2>Changes to This Policy</h2>
+          </div>
+          <p>
+            As Sakinah grows, we may update this Privacy Policy to reflect new features or legal requirements. Whenever we do, the revised version will be posted right here with an updated date at the top of the page.
+          </p>
+        </section>
+
+        <section id="contact">
+          <div class="section-head">
+            <span class="sec-index">10</span>
+            <h2>Contact Us</h2>
+          </div>
+          <p>
+            Questions about privacy, feedback, or a correction to a Dua or Hadith reference? We are happy to help.
+          </p>
+          <div class="contact-card">
+            <div>
+              <h3>Reach BootScreen Labs</h3>
+              <p>Direct support and privacy inquiries on Telegram.</p>
+            </div>
+            <a class="contact-btn" href="https://t.me/Abdus70047" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+              <span>@Abdus70047</span>
+            </a>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <footer>
+      <strong>Sakinah</strong> &middot; BootScreen Labs<br />
+      Calm, offline-first Islamic remembrance — respectful of your privacy.
+    </footer>
   </main>
-
-  <footer>
-    <strong>Sakinah</strong> &middot; BootScreen Labs<br />
-    All local data stays on your device unless you choose to stream audio, watch optional ads, or purchase via Google Play.
-  </footer>
 </body>
 </html>
