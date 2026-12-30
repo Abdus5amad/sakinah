@@ -32,7 +32,7 @@ class AppStrings {
   // Navigation
   String get navHome => _t('Home', 'Home', 'ہوم', 'होम', 'الرئيسية');
   String get navLibrary =>
-      _t('Library', 'Duayein', 'دعائیں', 'दुआएँ', 'المكتبة');
+      _t('Sections', 'Sections', 'حصے', 'सेक्शन', 'الأقسام');
   String get navTasbeeh =>
       _t('Tasbeeh', 'Tasbeeh', 'تسبیح', 'तस्बीह', 'التسبيح');
   String get navSettings =>
@@ -70,11 +70,25 @@ class AppStrings {
   String get readDua =>
       _t('Read', 'Padhein', 'پڑھیں', 'पढ़ें', 'اقرأ');
   String get searchHint => _t(
-        'Search any dua (eating, study, sleep…)',
-        'Dua talash karein (khana, padhna, sona…)',
+        'Search any dua...',
+        'Koi bhi dua talash karein...',
         'کوئی بھی دعا تلاش کریں…',
-        'कोई भी दुआ खोजें (खाना, पढ़ना, सोना…)',
+        'कोई भी दुआ खोजें...',
         'ابحث عن أي دعاء…',
+      );
+  String get importantDuas => _t(
+        'Important Duas',
+        'Ahem Duayein',
+        'اہم دعائیں',
+        'महत्वपूर्ण दुआएँ',
+        'أدعية مهمة',
+      );
+  String get browseAllSections => _t(
+        'Browse All Sections',
+        'Saare Sections Dekhein',
+        'تمام حصے دیکھیں',
+        'सभी सेक्शन देखें',
+        'تصفح جميع الأقسام',
       );
   String get quickAccess => _t(
         'Quick Access',
@@ -235,11 +249,11 @@ class AppStrings {
       );
   String get about => _t('About', 'App ke baare mein', 'تعارف', 'परिचय', 'حول');
   String get offlineNote => _t(
-        'Works offline. No ads, no tracking, no account required.',
-        'Offline chalta hai. Koi ads nahi, koi tracking nahi.',
-        'آف لائن کام کرتا ہے۔ کوئی اشتہار نہیں، کوئی ٹریکنگ نہیں۔',
-        'ऑफ़लाइन चलता है। कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं।',
-        'يعمل دون إنترنت، بلا إعلانات أو تتبّع.',
+        'Core duas, Namaz & Tasbeeh work offline. No account required.',
+        'Buniyadi duayein, Namaz aur Tasbeeh offline chalte hain.',
+        'بنیادی دعائیں، نماز اور تسبیح آف لائن دستیاب ہیں۔',
+        'मुख्य दुआएँ, नमाज़ और तस्बीह ऑफ़लाइन उपलब्ध हैं।',
+        'الأدعية الأساسية والصلاة والتسبيح تعمل دون إنترنت.',
       );
 
   // Learn Namaz / Wudu / Ghusl
