@@ -2,7 +2,6 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../models/dua.dart';
-import '../models/salah.dart';
 import '../screens/info_page_screen.dart';
 import '../screens/pro_screen.dart';
 import '../screens/settings_screen.dart';
@@ -172,16 +171,6 @@ class SakinahDrawer extends StatelessWidget {
                                   context,
                                   () =>
                                       showLanguagePickerSheet(context, appState),
-                                ),
-                              ),
-                              _DrawerItem(
-                                icon: Icons.balance_rounded,
-                                title: 'Madhhab / Fiqqh',
-                                subtitle: appState.madhhab.displayName,
-                                onTap: () => _closeThen(
-                                  context,
-                                  () =>
-                                      showMadhhabPickerSheet(context, appState),
                                 ),
                               ),
                               _DrawerItem(
