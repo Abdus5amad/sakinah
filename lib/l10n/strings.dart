@@ -256,13 +256,13 @@ class AppStrings {
         'الأدعية الأساسية والصلاة والتسبيح تعمل دون إنترنت.',
       );
 
-  // Learn Namaz / Wudu / Ghusl
-  String get navNamaz => _t('Namaz', 'Namaz', 'نماز', 'नमाज़', 'الصلاة');
+  // Learn Salah / Wudu / Ghusl
+  String get navNamaz => _t('Salah', 'Salah', 'نماز', 'नमाज़', 'الصلاة');
   String get learnNamazTitle =>
       _t('Step by Step', 'Marhala-war', 'مرحلہ وار', 'क़दम दर क़दम', 'خطوة بخطوة');
   String get completeSalahGuide => _t(
         'Complete Salah Guide',
-        'Mukammal Namaz Guide',
+        'Mukammal Salah Guide',
         'مکمل نماز گائیڈ',
         'पूरी नमाज़ गाइड',
         'دليل الصلاة الكامل',
@@ -316,6 +316,4 @@ class AppStrings {
   String get pause => _t('Pause', 'Rokein', 'روکیں', 'रोकें', 'إيقاف');
   String get qariReciter =>
       _t('Qari Reciter', 'Qari', 'قاری کی آواز', 'क़ारी चुनें', 'القارئ');
-  String get madhhabLabel =>
-      _t('Namaz Madhhab', 'Madhhab', 'فقہی مسلک', 'मज़हब', 'المذهب');
 }
