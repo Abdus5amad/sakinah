@@ -5,18 +5,21 @@ import '../l10n/strings.dart';
 import '../models/dua.dart';
 import '../state/app_state.dart';
 import '../theme/sakinah_theme.dart';
+import 'category_duas_screen.dart';
 import 'dua_detail_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   final AppState appState;
   final ValueNotifier<String?>? searchTrigger;
   final ValueNotifier<bool>? savedTrigger;
+  final VoidCallback? onOpenDrawer;
 
   const LibraryScreen({
     super.key,
     required this.appState,
     this.searchTrigger,
     this.savedTrigger,
+    this.onOpenDrawer,
   });
 
   @override
@@ -105,13 +108,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final s = AppStrings(lang);
         final duas = _filteredDuas();
 
+        final showCategoryGrid =
+            !_savedOnly && _query.trim().isEmpty && _selectedCategoryId == null;
+
         return SafeArea(
       bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 12),
             child: Row(
               children: [
                 Text(
@@ -125,6 +131,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   savedLabel: s.saved,
                   onChanged: (v) => setState(() => _savedOnly = v),
                 ),
+                if (widget.onOpenDrawer != null) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    button: true,
+                    label: 'Open menu',
+                    child: Material(
+                      color: p.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(color: p.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: widget.onOpenDrawer,
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(Icons.menu_rounded, size: 21),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -196,7 +225,90 @@ class _LibraryScreenState extends State<LibraryScreen> {
           const SizedBox(height: 6),
 
           Expanded(
-            child: duas.isEmpty
+            child: showCategoryGrid
+                ? GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 104),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent: 120,
+                    ),
+                    itemCount: kDuaCategories.length,
+                    itemBuilder: (context, index) {
+                      final cat = kDuaCategories[index];
+                      final count =
+                          kAllDuas.where((d) => d.categoryId == cat.id).length;
+                      return Material(
+                        color: p.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          side: BorderSide(color: p.border),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => CategoryDuasScreen(
+                                  appState: widget.appState,
+                                  category: cat,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: p.primarySoft,
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                  child: Icon(
+                                    cat.icon,
+                                    size: 20,
+                                    color: p.primary,
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      cat.name.of(lang),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.8,
+                                        height: 1.2,
+                                        fontWeight: FontWeight.w600,
+                                        color: p.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.duaCount(count),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: p.inkMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : duas.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
