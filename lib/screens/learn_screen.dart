@@ -11,8 +11,13 @@ import 'salah_guide_screen.dart';
 
 class LearnScreen extends StatelessWidget {
   final AppState appState;
+  final VoidCallback? onOpenDrawer;
 
-  const LearnScreen({super.key, required this.appState});
+  const LearnScreen({
+    super.key,
+    required this.appState,
+    this.onOpenDrawer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +91,29 @@ class LearnScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onOpenDrawer != null) ...[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      button: true,
+                      label: 'Open menu',
+                      child: Material(
+                        color: p.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: p.border),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: onOpenDrawer,
+                          child: const SizedBox(
+                            width: 42,
+                            height: 42,
+                            child: Icon(Icons.menu_rounded, size: 21),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 14),
@@ -94,17 +122,19 @@ class LearnScreen extends StatelessWidget {
               Text(
                 'MADHHAB PREFERENCE',
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.1,
                   color: p.inkMuted,
                 ),
               ),
               const SizedBox(height: 8),
               SizedBox(
-                height: 38,
+                height: 44,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  padding: const EdgeInsets.only(right: 12),
                   itemCount: Madhhab.values.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
@@ -112,15 +142,15 @@ class LearnScreen extends StatelessWidget {
                     final active = appState.madhhab == m;
                     return Material(
                       color: active ? p.primary : p.surface,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(20),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(20),
                         onTap: () => appState.setMadhhab(m),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: active ? p.primary : p.border,
                             ),
@@ -128,7 +158,7 @@ class LearnScreen extends StatelessWidget {
                           child: Text(
                             m.displayName,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: active
                                   ? Theme.of(context).colorScheme.onPrimary
