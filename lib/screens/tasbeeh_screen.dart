@@ -8,8 +8,13 @@ import '../widgets/geometric_motif.dart';
 
 class TasbeehScreen extends StatefulWidget {
   final AppState appState;
+  final VoidCallback? onOpenDrawer;
 
-  const TasbeehScreen({super.key, required this.appState});
+  const TasbeehScreen({
+    super.key,
+    required this.appState,
+    this.onOpenDrawer,
+  });
 
   @override
   State<TasbeehScreen> createState() => _TasbeehScreenState();
@@ -117,6 +122,27 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                       icon: Icon(Icons.refresh_rounded, color: p.inkMuted),
                       tooltip: s.reset,
                     ),
+                    if (widget.onOpenDrawer != null)
+                      Semantics(
+                        button: true,
+                        label: 'Open menu',
+                        child: Material(
+                          color: p.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(color: p.border),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: widget.onOpenDrawer,
+                            child: const SizedBox(
+                              width: 42,
+                              height: 42,
+                              child: Icon(Icons.menu_rounded, size: 21),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
