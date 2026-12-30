@@ -20,6 +20,8 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fadeIn;
   bool _navigated = false;
 
+  static const Color _emeraldSplash = Color(0xFF0E3123);
+
   @override
   void initState() {
     super.initState();
@@ -38,14 +40,14 @@ class _SplashScreenState extends State<SplashScreen>
             const Duration(seconds: 2),
             onTimeout: () {},
           ),
-      Future<void>.delayed(const Duration(milliseconds: 850)),
+      Future<void>.delayed(const Duration(milliseconds: 900)),
     ]);
     if (!mounted || _navigated) return;
     _navigated = true;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 280),
+        transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (_, __, ___) => MainShell(appState: widget.appState),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
@@ -62,48 +64,37 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? SakinahColors.darkCanvas : SakinahColors.lightCanvas;
-    final logoPrimary =
-        isDark ? SakinahColors.darkGold : SakinahColors.lightPrimary;
-    final logoAccent =
-        isDark ? SakinahColors.darkInk : SakinahColors.lightGold;
-    final wordColor =
-        isDark ? SakinahColors.darkInk : SakinahColors.lightPrimary;
-
     SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
+      const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.light,
         systemNavigationBarContrastEnforced: false,
       ),
     );
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: _emeraldSplash,
       body: Center(
         child: FadeTransition(
           opacity: _fadeIn,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SakinaLogoMark(
-                size: 88,
-                primaryColor: logoPrimary,
-                accentColor: logoAccent,
+              const SakinaLogoMark(
+                size: 196,
+                borderRadius: BorderRadius.all(Radius.circular(32)),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
               Text(
                 'Sakinah',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: wordColor,
+                      color: SakinahColors.darkGold,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 1.4,
+                      letterSpacing: 1.6,
                     ),
               ),
             ],
