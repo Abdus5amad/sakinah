@@ -1,10 +1,14 @@
-# Sakinah — Daily Duas, Quranic Supplications & Tasbeeh
+<p align="center">
+  <img src="docs/assets/sakinah_logo_512.png" width="160" alt="Sakinah Logo" />
+</p>
+
+<h1 align="center">Sakinah — Daily Duas, Quranic Supplications & Tasbeeh</h1>
 
 A calm, handcrafted Flutter app for Muslims to learn, read, and practice daily duas — designed with a warm parchment & forest emerald palette (no generic templates or cluttered cards), offline-first storage, multi-language support, a tactile Tasbeeh counter, and a native Android home screen widget.
 
 ## Features
 
-- **Handcrafted Splash Screen** — deep emerald launch theme + animated 8-point geometric rosette fading smoothly into Home.
+- **Handcrafted Splash Screen** — deep emerald launch theme (`#0E3123`) featuring the gold Sakinah calligraphy logo fading smoothly into Home.
 - **14 Dua Sections** — Morning, Evening, Night & Sleep, Quranic (Rabbana) Duas, Eating & Drinking, Study & Writing, Home & Daily Routine, Masjid & Prayer, Travel, Parents & Family, Forgiveness (Sayyidul Istighfar & Yunus AS), Protection & Anxiety, Weather & Nature, and Gratitude & Manners.
 - **5 Built-in Languages** — English, Roman Urdu (Hinglish), Urdu (`RTL`), Hindi, and Arabic (`RTL`).
 - **Immersive Dua Reader** — adjustable Arabic font size, transliteration & translation toggles, authentic Quran/Hadith references, interactive tap-to-count repetition pill, copy, share, and bookmarks.
