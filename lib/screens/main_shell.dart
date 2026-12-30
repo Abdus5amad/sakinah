@@ -73,6 +73,7 @@ class _MainShellState extends State<MainShell> {
       LearnScreen(
         appState: widget.appState,
         onOpenDrawer: _openDrawer,
+        bottomPadding: bottomInset > 0 ? bottomInset + 104 : 114,
       ),
       TasbeehScreen(
         appState: widget.appState,
