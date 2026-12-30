@@ -116,8 +116,8 @@ class SettingsScreen extends StatelessWidget {
               MediaQuery.paddingOf(context).bottom + 28,
             ),
             children: [
-              // ── SAKINAH PRO & REWARDED AD-FREE ─────────────────────────────
-              const _SectionLabel(label: 'SAKINAH PRO & AD-FREE'),
+              // ── SUPPORT SAKINAH (OPTIONAL PRO & AD-FREE) ───────────────────
+              const _SectionLabel(label: 'SUPPORT SAKINAH'),
               _CardBox(
                 child: ListTile(
                   contentPadding:
@@ -131,8 +131,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   title: Text(
                     appState.isPro
-                        ? 'Sakinah Pro Enabled'
-                        : 'Go Ad-Free · Watch 3 Ads',
+                        ? 'Sakinah Pro Active'
+                        : 'Support Sakinah · Go Ad-Free',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
