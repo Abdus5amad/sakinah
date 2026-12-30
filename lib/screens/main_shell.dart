@@ -7,7 +7,6 @@ import '../widgets/sakinah_drawer.dart';
 import 'home_screen.dart';
 import 'learn_screen.dart';
 import 'library_screen.dart';
-import 'settings_screen.dart';
 import 'tasbeeh_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -41,13 +40,13 @@ class _MainShellState extends State<MainShell> {
     setState(() => _index = 1);
   }
 
-  void _openSavedDuas() {
-    _librarySavedTrigger.value = true;
+  void _openSections() {
+    _librarySavedTrigger.value = false;
     setState(() => _index = 1);
   }
 
-  void _openTasbeeh() {
-    setState(() => _index = 3);
+  void _openDrawer() {
+    _scaffoldKey.currentState?.openEndDrawer();
   }
 
   @override
@@ -62,25 +61,30 @@ class _MainShellState extends State<MainShell> {
       HomeScreen(
         appState: widget.appState,
         onOpenSearch: _openLibrarySearch,
-        onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
-        onOpenTasbeeh: _openTasbeeh,
-        onOpenSaved: _openSavedDuas,
+        onOpenDrawer: _openDrawer,
+        onOpenSections: _openSections,
       ),
       LibraryScreen(
         appState: widget.appState,
         searchTrigger: _librarySearchTrigger,
         savedTrigger: _librarySavedTrigger,
+        onOpenDrawer: _openDrawer,
       ),
-      LearnScreen(appState: widget.appState),
-      TasbeehScreen(appState: widget.appState),
-      SettingsScreen(appState: widget.appState),
+      LearnScreen(
+        appState: widget.appState,
+        onOpenDrawer: _openDrawer,
+      ),
+      TasbeehScreen(
+        appState: widget.appState,
+        onOpenDrawer: _openDrawer,
+      ),
     ];
 
     final navItems = [
       (icon: Icons.home_outlined, active: Icons.home_rounded, label: s.navHome),
       (
-        icon: Icons.menu_book_outlined,
-        active: Icons.menu_book_rounded,
+        icon: Icons.grid_view_outlined,
+        active: Icons.grid_view_rounded,
         label: s.navLibrary,
       ),
       (
@@ -92,11 +96,6 @@ class _MainShellState extends State<MainShell> {
         icon: Icons.radio_button_checked_outlined,
         active: Icons.radio_button_checked,
         label: s.navTasbeeh,
-      ),
-      (
-        icon: Icons.tune_outlined,
-        active: Icons.tune_rounded,
-        label: s.navSettings,
       ),
     ];
 
