@@ -43,6 +43,7 @@ jobs:
           cp -r android/app/src/main /tmp/sakinah_backup/main
           cp android/app/build.gradle.kts /tmp/sakinah_backup/build.gradle.kts
           cp -r lib /tmp/sakinah_backup/lib
+          cp -r assets /tmp/sakinah_backup/assets
           cp pubspec.yaml /tmp/sakinah_backup/pubspec.yaml
 
           flutter create --platforms=android --org com.bootscreen --project-name sakinah .
@@ -53,6 +54,8 @@ jobs:
           rm -f android/app/build.gradle
           rm -rf lib
           cp -r /tmp/sakinah_backup/lib lib
+          rm -rf assets
+          cp -r /tmp/sakinah_backup/assets assets
           cp /tmp/sakinah_backup/pubspec.yaml pubspec.yaml
           rm -rf test
           rm -rf /tmp/sakinah_backup
@@ -108,8 +111,8 @@ jobs:
           set -euo pipefail
           EXPECTED_SHA256="BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5"
           EXPECTED_HEX=$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          AAB_FILE="Sakina-v2.9.7.aab"
-          APK_FILE="Sakina-v2.9.7-arm64.apk"
+          AAB_FILE="Sakina-v2.10.0.aab"
+          APK_FILE="Sakina-v2.10.0-arm64.apk"
 
           cp build/app/outputs/bundle/release/app-release.aab "$AAB_FILE"
           cp build/app/outputs/flutter-apk/app-release.apk "$APK_FILE"
@@ -152,28 +155,29 @@ jobs:
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.9.7-aab
-          path: Sakina-v2.9.7.aab
+          name: Sakina-v2.10.0-aab
+          path: Sakina-v2.10.0.aab
           if-no-files-found: error
 
       - name: Upload ARM64 APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sakina-v2.9.7-arm64-apk
-          path: Sakina-v2.9.7-arm64.apk
+          name: Sakina-v2.10.0-arm64-apk
+          path: Sakina-v2.10.0-arm64.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release (AAB & ARM64 APK)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.9.7
-          name: Sakinah v2.9.7 (Play Store Final Polish)
+          tag_name: v2.10.0
+          name: Sakinah v2.10.0 (Official New Calligraphy Logo & Splash)
           body: |
-            ## Sakinah v2.9.7
+            ## Sakinah v2.10.0
 
-            ### Play Store Readiness Polish
-            - Standardized Android launcher label in `strings.xml` to **`Sakinah`** to match the splash screen, header, and Privacy Policy.
-            - Added `docs/app-ads.txt` for AdMob publisher verification (`pub-6655643416472136`).
+            ### Official New Logo, App Icon & Splash Screen
+            - Added the new high-resolution emerald & gold Arabic calligraphy PNG logo (`assets/images/sakinah_logo.png` & `docs/assets/sakinah_logo_512.png`).
+            - Generated all Android launcher icons (`mdpi`–`xxxhdpi`), round icons, and safe-zone adaptive icon foreground (`432×432`).
+            - Updated Splash Screen (both native `launch_background.xml` and Flutter `SplashScreen`), `SakinaLogoMark` (Drawer & app branding), and GitHub `README.md`.
 
             ### Verified Permanent Release Signing
             - Signed with the permanent PKCS12 release keystore (`sakina-release.p12`) from GitHub Secrets (zero debug fallback).
@@ -181,9 +185,9 @@ jobs:
             - Certificate SHA-256 verified against `BC:31:2A:18:2C:C9:56:E6:F4:FF:CB:70:AE:D7:8C:04:8E:73:1E:E0:3D:EE:79:22:9D:C3:7E:00:CE:70:E2:C5`.
 
             ### Downloads
-            - **`Sakina-v2.9.7-arm64.apk`** — Direct Android phone installer
-            - **`Sakina-v2.9.7.aab`** — Google Play Store App Bundle
+            - **`Sakina-v2.10.0-arm64.apk`** — Direct Android phone installer
+            - **`Sakina-v2.10.0.aab`** — Google Play Store App Bundle
           files: |
-            Sakina-v2.9.7.aab
-            Sakina-v2.9.7-arm64.apk
+            Sakina-v2.10.0.aab
+            Sakina-v2.10.0-arm64.apk
           make_latest: true
