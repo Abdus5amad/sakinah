@@ -117,9 +117,9 @@ InfoPageScreen buildPrivacyPolicyPage() {
     externalUrlLabel: 'View Online Privacy Policy',
     sections: [
       InfoSection(
-        heading: 'No Accounts, Ads, or Tracking',
+        heading: 'No Accounts & Privacy-First Design',
         body:
-            'Sakina does not require an account, does not display advertisements, and does not include analytics or tracking SDKs. We do not collect, sell, or share your personal information.',
+            'Sakinah does not require an account, does not include custom analytics servers, and does not sell or share your personal information. Optional free-tier rewarded ads and Pro purchases are detailed below.',
       ),
       InfoSection(
         heading: 'Local On-Device Storage',
@@ -232,7 +232,12 @@ InfoPageScreen buildPermissionsPage() {
       InfoSection(
         heading: 'Internet Access (INTERNET)',
         body:
-            'Used only when you stream or download authentic Qari recitations from EveryAyah.com and for loading typography on first launch.',
+            'Used when you stream or download authentic Qari recitations from EveryAyah.com, load Google Fonts on first launch, show optional rewarded ads on the free tier, or check for updates.',
+      ),
+      InfoSection(
+        heading: 'Advertising ID (AD_ID)',
+        body:
+            'Declared for Google AdMob optional rewarded video ads on the free tier. Consent is requested via Google UMP where required by law. Pro users do not see ads.',
       ),
       InfoSection(
         heading: 'Permissions We Do NOT Request',
