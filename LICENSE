@@ -1,39 +1,21 @@
-PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+MIT License
 
-Copyright (c) 2026 BootScreen Labs. All rights reserved.
+Copyright (c) 2027 BootScreen Labs
 
-This software, including all source code, compiled binaries, user interface
-designs, visual assets, branding, logo artwork, layouts, documentation, and
-related files in this repository ("Software"), is the exclusive proprietary
-property of BootScreen Labs.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-NO LICENSE OR PERMISSION IS GRANTED.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Without the prior written permission of BootScreen Labs, you may NOT:
-
-  1. Copy, reproduce, or duplicate the Software or any substantial portion of it.
-  2. Modify, adapt, translate, reverse-engineer, or create derivative works
-     based on the Software.
-  3. Distribute, publish, sublicense, sell, rent, lease, or otherwise transfer
-     copies of the Software or its assets to any third party.
-  4. Republish, rebrand, or submit the Software (in whole or in part) to the
-     Google Play Store, Apple App Store, or any other distribution platform.
-  5. Use the "Sakinah" name, logo, artwork, or brand identity.
-
-Viewing this repository for inspection purposes does not grant any license or
-rights under copyright, trademark, or other intellectual property laws.
-
-Unauthorized copying, reproduction, redistribution, or commercial use is
-strictly prohibited and may result in DMCA takedown requests, platform
-enforcement actions, and legal remedies to the fullest extent permitted by law.
-
-Note on Third-Party Assets & Public Religious Texts:
-- Classical Arabic Quranic verses, authentic Hadith texts, and traditional
-  supplications remain in the public religious domain and are not claimed as
-  proprietary by BootScreen Labs.
-- Third-party open-source packages (Flutter/Dart dependencies) and externally
-  streamed audio recitations remain subject to their respective owners' licenses
-  and terms.
-
-For licensing inquiries or permissions, contact:
-BootScreen Labs — https://t.me/Abdus70047 (@Abdus70047)
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
